@@ -14,3 +14,9 @@ jobs:
       command: sh ci/build-and-test.sh
     secrets:
       envPAT: ${{ secrets.PAT }}
+
+  promote:
+    needs: test
+    uses: intisy/workflows/.github/workflows/promote.yml@main
+    permissions:
+      contents: write
