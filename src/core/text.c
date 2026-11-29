@@ -5,7 +5,7 @@
 #include <string.h>
 
 static void out_of_memory(void) {
-    fputs("imprint: out of memory\n", stderr);
+    fputs("humno: out of memory\n", stderr);
     abort();
 }
 

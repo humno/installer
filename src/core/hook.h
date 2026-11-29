@@ -1,5 +1,5 @@
-#ifndef IMPRINT_HOOK_H
-#define IMPRINT_HOOK_H
+#ifndef HUMNO_HOOK_H
+#define HUMNO_HOOK_H
 
 #include "document.h"
 
@@ -52,8 +52,8 @@ typedef struct hook_environment {
 } hook_environment;
 
 /**
- * Runs the stage's scripts in order with sh, each with IMPRINT_SETUP, IMPRINT_PERSONAL, IMPRINT_DATA and
- * IMPRINT_STAGE set, and stops at the first that fails. Returns 0, the failed script's exit status, or -1
+ * Runs the stage's scripts in order with sh, each with HUMNO_SETUP, HUMNO_PERSONAL, HUMNO_DATA and
+ * HUMNO_STAGE set, and stops at the first that fails. Returns 0, the failed script's exit status, or -1
  * with an error when a script cannot run at all.
  */
 int hooks_run_stage(const hook_list *hooks, hook_stage stage, const hook_environment *environment, error_list *errors);

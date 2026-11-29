@@ -1,5 +1,5 @@
-#ifndef IMPRINT_OFFLINE_H
-#define IMPRINT_OFFLINE_H
+#ifndef HUMNO_OFFLINE_H
+#define HUMNO_OFFLINE_H
 
 #include "command_runner.h"
 
@@ -15,7 +15,7 @@ typedef struct offline_stick {
 
 extern const char FLATPAK_EXPORT_INSIDE[];
 
-/** Looks in <stick>/imprint/ first, then in ventoy-deploy's layout <stick>/ventoy-deploy/. */
+/** Looks in <stick>/humno/ first, then in ventoy-deploy's layout <stick>/ventoy-deploy/. */
 void offline_stick_find(const char *stick_root, offline_stick *stick);
 void offline_stick_free(offline_stick *stick);
 

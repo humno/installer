@@ -1,5 +1,5 @@
-#ifndef IMPRINT_INSTALL_OPTIONS_H
-#define IMPRINT_INSTALL_OPTIONS_H
+#ifndef HUMNO_INSTALL_OPTIONS_H
+#define HUMNO_INSTALL_OPTIONS_H
 
 #include "resolve.h"
 #include "storage_choice.h"

@@ -54,7 +54,7 @@ static size_t compare_list(const char *setup_name, const char *key, const resolv
     string_list_init(&expected);
     document_string_list(reference, key, &expected, errors);
     const string_list *actual = resolved_list(resolved, key);
-    size_t differences = report_missing(setup_name, key, actual, &expected, "imprint") +
+    size_t differences = report_missing(setup_name, key, actual, &expected, "humno") +
                          report_missing(setup_name, key, &expected, actual, "ventoy-deploy");
     string_list_free(&expected);
     return differences;
@@ -89,7 +89,7 @@ static size_t compare_case(const char *root, const char *references, const catal
 
 int main(int argument_count, char **arguments) {
     if (argument_count != 3) {
-        fputs("usage: imprint-parity-tests <root> <reference directory>\n", stderr);
+        fputs("usage: humno-parity-tests <root> <reference directory>\n", stderr);
         return 2;
     }
     const char *root = arguments[1];

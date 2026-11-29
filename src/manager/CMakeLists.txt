@@ -1,4 +1,4 @@
-add_library(imprint_manager STATIC
+add_library(humno_manager STATIC
     cli.c
     workspace.c
     commands_read.c
@@ -7,8 +7,8 @@ add_library(imprint_manager STATIC
     commands_hooks.c
     stick_installer.c
 )
-target_include_directories(imprint_manager PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-target_link_libraries(imprint_manager PUBLIC imprint_core imprint_ui PRIVATE imprint_warnings)
+target_include_directories(humno_manager PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+target_link_libraries(humno_manager PUBLIC humno_core humno_ui PRIVATE humno_warnings)
 
-add_executable(imprint main.c)
-target_link_libraries(imprint PRIVATE imprint_manager imprint_warnings)
+add_executable(humno main.c)
+target_link_libraries(humno PRIVATE humno_manager humno_warnings)

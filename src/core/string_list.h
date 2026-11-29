@@ -1,5 +1,5 @@
-#ifndef IMPRINT_STRING_LIST_H
-#define IMPRINT_STRING_LIST_H
+#ifndef HUMNO_STRING_LIST_H
+#define HUMNO_STRING_LIST_H
 
 #include <stdbool.h>
 #include <stddef.h>

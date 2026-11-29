@@ -1,23 +1,23 @@
 #!/bin/sh
-# Written by imprint for the setup 'hooked': runs its firstboot hooks once, and all of them again on the next boot after a failure.
+# Written by humno for the setup 'hooked': runs its firstboot hooks once, and all of them again on the next boot after a failure.
 set -u
-bundle=/var/lib/imprint/firstboot
-log=/var/log/imprint/firstboot.log
-unit=imprint-firstboot.service
-export IMPRINT_SETUP="$bundle/setup.json"
-export IMPRINT_PERSONAL="$bundle/personal"
-export IMPRINT_DATA="$bundle/data"
-export IMPRINT_STAGE=firstboot
-mkdir -p /var/log/imprint
+bundle=/var/lib/humno/firstboot
+log=/var/log/humno/firstboot.log
+unit=humno-firstboot.service
+export HUMNO_SETUP="$bundle/setup.json"
+export HUMNO_PERSONAL="$bundle/personal"
+export HUMNO_DATA="$bundle/data"
+export HUMNO_STAGE=firstboot
+mkdir -p /var/log/humno
 
 say() {
-    echo "imprint: $*" | tee -a "$log"
+    echo "humno: $*" | tee -a "$log"
 }
 
 run_hook() {
     say "firstboot hook $1 of $2: $3"
     status_file=$(mktemp)
-    { sh "$IMPRINT_DATA/$3"; echo "$?" >"$status_file"; } 2>&1 | tee -a "$log"
+    { sh "$HUMNO_DATA/$3"; echo "$?" >"$status_file"; } 2>&1 | tee -a "$log"
     status=$(cat "$status_file")
     rm -f "$status_file"
     if [ "$status" -ne 0 ]; then

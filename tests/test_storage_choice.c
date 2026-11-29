@@ -97,7 +97,7 @@ UTEST(storage_choice, a_folder_is_absolute_and_safe_for_a_shell) {
 }
 
 UTEST(storage_choice, either_key_file_on_the_stick_counts) {
-    char *personal = path_join(IMPRINT_TEST_WORK, "storage-personal");
+    char *personal = path_join(HUMNO_TEST_WORK, "storage-personal");
     char *key = path_join(personal, "tailscale-authkey");
     error_list errors;
     error_list_init(&errors);

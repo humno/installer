@@ -6,17 +6,17 @@ const char STICK_INSTALLER_NAME[] = "install.sh";
 
 static const char TEMPLATE[] =
     "#!/bin/sh\n"
-    "# Written by imprint bundle: installs the setup '%s' from this stick. As root on the stick's live system:\n"
-    "#   mount -o ro,loop /dev/disk/by-label/Ventoy /srv && sh /srv/imprint/install.sh\n"
-    "# Arguments are passed on to imprint-engine install (--disk, --data-disk, --personal).\n"
+    "# Written by humno bundle: installs the setup '%s' from this stick. As root on the stick's live system:\n"
+    "#   mount -o ro,loop /dev/disk/by-label/Ventoy /srv && sh /srv/humno/install.sh\n"
+    "# Arguments are passed on to humno-engine install (--disk, --data-disk, --personal).\n"
     "set -eu\n"
     "setup=%s\n"
-    "view=imprint-stick\n"
-    "stick=${IMPRINT_STICK_MOUNT:-/run/imprint-stick}\n"
+    "view=humno-stick\n"
+    "stick=${HUMNO_STICK_MOUNT:-/run/humno-stick}\n"
     "running_from=$(cd \"$(dirname \"$0\")\" && pwd -P)\n"
     "\n"
     "say() {\n"
-    "    echo \"imprint: $*\" >&2\n"
+    "    echo \"humno: $*\" >&2\n"
     "}\n"
     "\n"
     "fail() {\n"
@@ -52,12 +52,12 @@ static const char TEMPLATE[] =
     "\n"
     "[ \"$(id -u)\" -eq 0 ] || fail \"run this as root\"\n"
     "attach_stick\n"
-    "bundle=\"$stick/imprint\"\n"
-    "[ -f \"$bundle/imprint-engine\" ] && [ -f \"$bundle/$setup.json\" ] ||\n"
-    "    fail \"$bundle holds no imprint-engine or $setup.json\"\n"
+    "bundle=\"$stick/humno\"\n"
+    "[ -f \"$bundle/humno-engine\" ] && [ -f \"$bundle/$setup.json\" ] ||\n"
+    "    fail \"$bundle holds no humno-engine or $setup.json\"\n"
     "release_starting_mount\n"
     "cd /\n"
-    "exec \"$bundle/imprint-engine\" install \"$bundle/$setup.json\" \"$@\"\n";
+    "exec \"$bundle/humno-engine\" install \"$bundle/$setup.json\" \"$@\"\n";
 
 char *stick_installer_text(const char *setup_name) {
     return text_format(TEMPLATE, setup_name, setup_name);

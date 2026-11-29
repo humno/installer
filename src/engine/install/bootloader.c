@@ -4,11 +4,11 @@
 
 #include <string.h>
 
-const char BOOTLOADER_ID[] = "imprint";
+const char BOOTLOADER_ID[] = "humno";
 
 static bool install_grub(command_runner *runner, const char *target_root, error_list *errors) {
     const char *const with_entry[] = { "grub-install", "--target=x86_64-efi", "--efi-directory=/boot",
-                                       "--bootloader-id=imprint", NULL };
+                                       "--bootloader-id=humno", NULL };
     const char *const removable[] = { "grub-install", "--target=x86_64-efi", "--efi-directory=/boot", "--removable",
                                       NULL };
     const char *const configure[] = { "grub-mkconfig", "-o", "/boot/grub/grub.cfg", NULL };

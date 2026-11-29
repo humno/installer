@@ -1,5 +1,5 @@
-#ifndef IMPRINT_ENGINE_H
-#define IMPRINT_ENGINE_H
+#ifndef HUMNO_ENGINE_H
+#define HUMNO_ENGINE_H
 
 #include <stdio.h>
 

@@ -1,12 +1,12 @@
 [Unit]
-Description=imprint firstboot hooks of the setup hooked
+Description=humno firstboot hooks of the setup hooked
 Wants=network-online.target
 After=network-online.target
-ConditionPathExists=/var/lib/imprint/firstboot/run.sh
+ConditionPathExists=/var/lib/humno/firstboot/run.sh
 
 [Service]
 Type=oneshot
-ExecStart=/bin/sh /var/lib/imprint/firstboot/run.sh
+ExecStart=/bin/sh /var/lib/humno/firstboot/run.sh
 StandardOutput=journal+console
 StandardError=journal+console
 TimeoutStartSec=infinity
