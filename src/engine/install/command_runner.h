@@ -1,5 +1,5 @@
-#ifndef IMPRINT_COMMAND_RUNNER_H
-#define IMPRINT_COMMAND_RUNNER_H
+#ifndef HUMNO_COMMAND_RUNNER_H
+#define HUMNO_COMMAND_RUNNER_H
 
 #include "error.h"
 #include "text.h"
@@ -27,7 +27,7 @@ int runner_capture(command_runner *runner, const char *const *arguments, char **
 /** True when the command ran and exited 0. */
 bool runner_succeeds(command_runner *runner, const char *const *arguments, error_list *errors);
 
-void runner_say(command_runner *runner, const char *format, ...) IMPRINT_PRINTF(2, 3);
+void runner_say(command_runner *runner, const char *format, ...) HUMNO_PRINTF(2, 3);
 
 /** Joins the arguments with single spaces, for logs and for the test runner's record. */
 char *command_line_text(const char *const *arguments);

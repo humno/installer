@@ -1,4 +1,4 @@
-add_library(imprint_core STATIC
+add_library(humno_core STATIC
     text.c
     error.c
     string_list.c
@@ -19,12 +19,12 @@ add_library(imprint_core STATIC
     options.c
 )
 if(WIN32)
-    target_sources(imprint_core PRIVATE platform_windows.c)
+    target_sources(humno_core PRIVATE platform_windows.c)
 else()
-    target_sources(imprint_core PRIVATE platform_posix.c)
+    target_sources(humno_core PRIVATE platform_posix.c)
 endif()
-target_include_directories(imprint_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-target_link_libraries(imprint_core PRIVATE imprint_warnings imprint_tomlc17 imprint_cjson)
+target_include_directories(humno_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+target_link_libraries(humno_core PRIVATE humno_warnings humno_tomlc17 humno_cjson)
 if(NOT WIN32)
-    target_link_libraries(imprint_core PRIVATE m)
+    target_link_libraries(humno_core PRIVATE m)
 endif()

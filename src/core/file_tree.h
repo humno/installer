@@ -1,5 +1,5 @@
-#ifndef IMPRINT_FILE_TREE_H
-#define IMPRINT_FILE_TREE_H
+#ifndef HUMNO_FILE_TREE_H
+#define HUMNO_FILE_TREE_H
 
 #include "error.h"
 

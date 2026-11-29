@@ -1,5 +1,5 @@
-#ifndef IMPRINT_IDENTIFIER_H
-#define IMPRINT_IDENTIFIER_H
+#ifndef HUMNO_IDENTIFIER_H
+#define HUMNO_IDENTIFIER_H
 
 #include <stdbool.h>
 

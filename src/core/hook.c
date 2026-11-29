@@ -182,13 +182,13 @@ bool hooks_check_scripts(const string_list *scripts, const char *data_directory,
 }
 
 static void export_environment(const hook_environment *environment, const char *stage_name) {
-    platform_set_environment("IMPRINT_SETUP", environment->setup_file);
-    platform_set_environment("IMPRINT_DATA", environment->data_directory);
-    platform_set_environment("IMPRINT_STAGE", stage_name);
+    platform_set_environment("HUMNO_SETUP", environment->setup_file);
+    platform_set_environment("HUMNO_DATA", environment->data_directory);
+    platform_set_environment("HUMNO_STAGE", stage_name);
     const char *personal = environment->personal_directory == NULL ? "" : environment->personal_directory;
-    platform_set_environment("IMPRINT_PERSONAL", personal);
+    platform_set_environment("HUMNO_PERSONAL", personal);
     if (personal[0] == '\0') {
-        fprintf(environment->log, "imprint: IMPRINT_PERSONAL is empty: no personal folder was given\n");
+        fprintf(environment->log, "humno: HUMNO_PERSONAL is empty: no personal folder was given\n");
     }
 }
 
@@ -204,17 +204,17 @@ static int run_scripts(const string_list *scripts, const char *stage_name, const
                        error_list *errors) {
     for (size_t index = 0; index < scripts->count; index++) {
         const char *script = scripts->items[index];
-        fprintf(environment->log, "imprint: %s hook %zu of %zu: %s\n", stage_name, index + 1, scripts->count, script);
+        fprintf(environment->log, "humno: %s hook %zu of %zu: %s\n", stage_name, index + 1, scripts->count, script);
         int status = run_script(environment, script, errors);
         if (status > 0) {
-            fprintf(environment->log, "imprint: %s failed with exit code %d; the %s hooks after it did not run\n",
+            fprintf(environment->log, "humno: %s failed with exit code %d; the %s hooks after it did not run\n",
                     script, status, stage_name);
         }
         if (status != 0) {
             return status;
         }
     }
-    fprintf(environment->log, "imprint: every %s hook of setup '%s' succeeded\n", stage_name, environment->setup_name);
+    fprintf(environment->log, "humno: every %s hook of setup '%s' succeeded\n", stage_name, environment->setup_name);
     return 0;
 }
 
@@ -225,7 +225,7 @@ int hooks_run_stage(const hook_list *hooks, hook_stage stage, const hook_environ
     hook_list_scripts(hooks, stage, &scripts);
     int status = 0;
     if (scripts.count == 0) {
-        fprintf(environment->log, "imprint: setup '%s' has no %s hooks\n", environment->setup_name, stage_name);
+        fprintf(environment->log, "humno: setup '%s' has no %s hooks\n", environment->setup_name, stage_name);
     } else if (!hooks_check_scripts(&scripts, environment->data_directory, errors)) {
         status = -1;
     } else {

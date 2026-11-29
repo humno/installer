@@ -6,9 +6,9 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define CATALOG IMPRINT_TEST_FIXTURES "/catalog"
-#define DATA IMPRINT_TEST_FIXTURES "/data"
-#define BROKEN IMPRINT_TEST_FIXTURES "/broken/data"
+#define CATALOG HUMNO_TEST_FIXTURES "/catalog"
+#define DATA HUMNO_TEST_FIXTURES "/data"
+#define BROKEN HUMNO_TEST_FIXTURES "/broken/data"
 
 static bool resolve_named(const char *data, const char *overlay, const char *name, resolved_setup *resolved,
                           error_list *errors) {

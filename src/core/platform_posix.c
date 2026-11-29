@@ -96,7 +96,7 @@ char *platform_absolute_path(const char *path, error_list *errors) {
 
 char *platform_temporary_path(error_list *errors) {
     const char *directory = getenv("TMPDIR");
-    char *template = path_join(directory != NULL && directory[0] != '\0' ? directory : "/tmp", "imprint-XXXXXX");
+    char *template = path_join(directory != NULL && directory[0] != '\0' ? directory : "/tmp", "humno-XXXXXX");
     int descriptor = mkstemp(template);
     if (descriptor == -1) {
         error_push(errors, template, 0, "cannot create a temporary file: %s", strerror(errno));

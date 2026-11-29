@@ -1,5 +1,5 @@
-#ifndef IMPRINT_SOFTWARE_H
-#define IMPRINT_SOFTWARE_H
+#ifndef HUMNO_SOFTWARE_H
+#define HUMNO_SOFTWARE_H
 
 #include "command_runner.h"
 #include "install_options.h"

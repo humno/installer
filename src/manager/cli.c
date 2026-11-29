@@ -9,23 +9,23 @@
 #include <string.h>
 
 static const char USAGE[] =
-    "usage: imprint [--root DIR] <command>\n"
+    "usage: humno [--root DIR] <command>\n"
     "\n"
     "commands:\n"
     "  setups                        list the setups in data/setups\n"
     "  setup show <name> [--json]    a setup with everything it inherits, resolved against the catalog\n"
     "  validate                      check the catalog and every setup\n"
     "  data use [owner/repo[@ref]]   point data/ at a data repo; without one, back to the template\n"
-    "  catalog update                move the catalog pin to the newest imprint-catalog commit\n"
+    "  catalog update                move the catalog pin to the newest humno/catalog commit\n"
     "  hooks run <stage> <name> [--personal PERSONAL]\n"
     "                                run the setup's hooks of one stage (build, install, firstboot, session)\n"
     "  hooks install-firstboot <name> --target ROOT [--personal PERSONAL]\n"
     "                                make an installed system at ROOT run the firstboot hooks on its next boot\n"
     "  bundle <name> <directory> [--engine FILE]\n"
-    "                                write what a stick carries in imprint/ to install the setup with imprint-engine\n"
+    "                                write what a stick carries in humno/ to install the setup with humno-engine\n"
     "\n"
-    "DIR defaults to IMPRINT_ROOT, else the current directory. Without a command, imprint opens a menu.\n"
-    "PERSONAL is the stick's personal/ folder, handed to hooks as IMPRINT_PERSONAL.\n";
+    "DIR defaults to HUMNO_ROOT, else the current directory. Without a command, humno opens a menu.\n"
+    "PERSONAL is the stick's personal/ folder, handed to hooks as HUMNO_PERSONAL.\n";
 
 typedef struct invocation {
     const char *root;
@@ -43,13 +43,13 @@ int cli_platform_runner(const char *const *arguments, char **output, error_list 
 }
 
 static int usage_error(cli_context *context, const char *problem, const char *word) {
-    fprintf(context->error_output, "imprint: %s '%s'\n\n%s", problem, word, USAGE);
-    return IMPRINT_EXIT_USAGE;
+    fprintf(context->error_output, "humno: %s '%s'\n\n%s", problem, word, USAGE);
+    return HUMNO_EXIT_USAGE;
 }
 
 static bool parse_options(int count, const char *const *arguments, invocation *parsed, cli_context *context,
                           int *exit_code) {
-    const char *environment_root = getenv("IMPRINT_ROOT");
+    const char *environment_root = getenv("HUMNO_ROOT");
     parsed->root = environment_root != NULL && environment_root[0] != '\0' ? environment_root : ".";
     int index = 1;
     while (index < count && strncmp(arguments[index], "--", 2) == 0) {
@@ -60,12 +60,12 @@ static bool parse_options(int count, const char *const *arguments, invocation *p
             *exit_code = usage_error(context, "a directory must follow", "--root");
             return false;
         } else if (strcmp(arguments[index], "--version") == 0) {
-            fprintf(context->output, "imprint %s\n", IMPRINT_VERSION);
-            *exit_code = IMPRINT_EXIT_OK;
+            fprintf(context->output, "humno %s\n", HUMNO_VERSION);
+            *exit_code = HUMNO_EXIT_OK;
             return false;
         } else if (strcmp(arguments[index], "--help") == 0) {
             fputs(USAGE, context->output);
-            *exit_code = IMPRINT_EXIT_OK;
+            *exit_code = HUMNO_EXIT_OK;
             return false;
         } else {
             *exit_code = usage_error(context, "unknown option", arguments[index]);
@@ -160,7 +160,7 @@ static int run_alone(const invocation *parsed, cli_context *context, int (*comma
 
 int cli_run(int argument_count, const char *const *arguments, cli_context *context) {
     invocation parsed;
-    int exit_code = IMPRINT_EXIT_OK;
+    int exit_code = HUMNO_EXIT_OK;
     if (!parse_options(argument_count, arguments, &parsed, context, &exit_code)) {
         return exit_code;
     }
@@ -191,7 +191,7 @@ int cli_run(int argument_count, const char *const *arguments, cli_context *conte
     }
     if (strcmp(command, "help") == 0) {
         fputs(USAGE, context->output);
-        return IMPRINT_EXIT_OK;
+        return HUMNO_EXIT_OK;
     }
     return usage_error(context, "unknown command", command);
 }

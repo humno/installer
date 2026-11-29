@@ -33,10 +33,10 @@ static void result_free(engine_result *result) {
 }
 
 UTEST(engine, plan_prints_every_step) {
-    const char *const arguments[] = { "imprint-engine", "plan", IMPRINT_TEST_FIXTURES "/resolved/small.json" };
+    const char *const arguments[] = { "humno-engine", "plan", HUMNO_TEST_FIXTURES "/resolved/small.json" };
     engine_result result = run(arguments, COUNT_OF(arguments));
-    ASSERT_EQ(IMPRINT_EXIT_OK, result.exit_code);
-    ASSERT_TRUE(strstr(result.output, "imprint-engine plan for setup 'example'\n") != NULL);
+    ASSERT_EQ(HUMNO_EXIT_OK, result.exit_code);
+    ASSERT_TRUE(strstr(result.output, "humno-engine plan for setup 'example'\n") != NULL);
     ASSERT_TRUE(strstr(result.output, "2. packages (3): git, base-devel, i3-wm\n") != NULL);
     ASSERT_TRUE(strstr(result.output, "3. aur (0)\n") != NULL);
     ASSERT_TRUE(strstr(result.output, "Nothing was installed: this engine only plans.\n") != NULL);
@@ -44,41 +44,41 @@ UTEST(engine, plan_prints_every_step) {
 }
 
 UTEST(engine, version) {
-    const char *const arguments[] = { "imprint-engine", "--version" };
+    const char *const arguments[] = { "humno-engine", "--version" };
     engine_result result = run(arguments, COUNT_OF(arguments));
-    ASSERT_EQ(IMPRINT_EXIT_OK, result.exit_code);
-    ASSERT_TRUE(strncmp(result.output, "imprint-engine ", 15) == 0);
+    ASSERT_EQ(HUMNO_EXIT_OK, result.exit_code);
+    ASSERT_TRUE(strncmp(result.output, "humno-engine ", 13) == 0);
     result_free(&result);
 }
 
 UTEST(engine, wrong_usage_is_exit_2) {
-    const char *const arguments[] = { "imprint-engine", "install" };
+    const char *const arguments[] = { "humno-engine", "install" };
     engine_result result = run(arguments, COUNT_OF(arguments));
-    ASSERT_EQ(IMPRINT_EXIT_USAGE, result.exit_code);
-    ASSERT_TRUE(strstr(result.error_output, "usage: imprint-engine plan") != NULL);
+    ASSERT_EQ(HUMNO_EXIT_USAGE, result.exit_code);
+    ASSERT_TRUE(strstr(result.error_output, "usage: humno-engine plan") != NULL);
     result_free(&result);
 }
 
 UTEST(engine, a_missing_file_is_exit_3) {
-    const char *const arguments[] = { "imprint-engine", "plan", IMPRINT_TEST_FIXTURES "/resolved/missing.json" };
+    const char *const arguments[] = { "humno-engine", "plan", HUMNO_TEST_FIXTURES "/resolved/missing.json" };
     engine_result result = run(arguments, COUNT_OF(arguments));
-    ASSERT_EQ(IMPRINT_EXIT_ENVIRONMENT, result.exit_code);
+    ASSERT_EQ(HUMNO_EXIT_ENVIRONMENT, result.exit_code);
     ASSERT_TRUE(strstr(result.error_output, "cannot read") != NULL);
     result_free(&result);
 }
 
 UTEST(engine, another_format_is_exit_1) {
-    const char *const arguments[] = { "imprint-engine", "plan", IMPRINT_TEST_FIXTURES "/resolved/old-format.json" };
+    const char *const arguments[] = { "humno-engine", "plan", HUMNO_TEST_FIXTURES "/resolved/old-format.json" };
     engine_result result = run(arguments, COUNT_OF(arguments));
-    ASSERT_EQ(IMPRINT_EXIT_INVALID, result.exit_code);
+    ASSERT_EQ(HUMNO_EXIT_INVALID, result.exit_code);
     ASSERT_TRUE(strstr(result.error_output, "format 99 is not 2") != NULL);
     result_free(&result);
 }
 
 UTEST(engine, a_truncated_file_is_exit_1_and_prints_no_plan) {
-    const char *const arguments[] = { "imprint-engine", "plan", IMPRINT_TEST_FIXTURES "/resolved/truncated.json" };
+    const char *const arguments[] = { "humno-engine", "plan", HUMNO_TEST_FIXTURES "/resolved/truncated.json" };
     engine_result result = run(arguments, COUNT_OF(arguments));
-    ASSERT_EQ(IMPRINT_EXIT_INVALID, result.exit_code);
+    ASSERT_EQ(HUMNO_EXIT_INVALID, result.exit_code);
     ASSERT_TRUE(strstr(result.error_output, "missing required key 'aur'") != NULL);
     ASSERT_STREQ("", result.output);
     result_free(&result);

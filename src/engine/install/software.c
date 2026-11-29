@@ -11,7 +11,7 @@
 
 enum { PACKAGE_ATTEMPTS = 3 };
 
-static const char BUILD_SUDOERS[] = "/etc/sudoers.d/zz-imprint-build";
+static const char BUILD_SUDOERS[] = "/etc/sudoers.d/zz-humno-build";
 
 static bool run_list_in_target(command_runner *runner, const char *target_root, const char *const *prefix,
                                const string_list *items, error_list *errors) {
@@ -237,7 +237,7 @@ static void report_host_files(command_runner *runner, const software_request *re
     const document_node *host_files = document_get(request->resolved->setup, "host_files");
     for (size_t index = 0; host_files != NULL && index < host_files->child_count; index++) {
         const document_node *target = document_get(host_files->children[index], "target");
-        runner_say(runner, "host files: %s is not bundled by this imprint version, skipped",
+        runner_say(runner, "host files: %s is not bundled by this humno version, skipped",
                    target != NULL && target->kind == DOCUMENT_STRING ? target->string_value : "(no target)");
     }
 }
@@ -283,7 +283,7 @@ static void apply_remote_access(command_runner *runner, const software_request *
     char *text = text_format("%s\n", joined);
     bool written = directory_make_all(directory, errors) && file_write_text(file, text, errors) &&
                    platform_set_mode(directory, 0700, errors) && platform_set_mode(file, 0600, errors) &&
-                   target_write(request->target_root, "/etc/ssh/sshd_config.d/10-imprint.conf",
+                   target_write(request->target_root, "/etc/ssh/sshd_config.d/10-humno.conf",
                                 "PasswordAuthentication no\nKbdInteractiveAuthentication no\nPermitRootLogin no\n", errors);
     if (written) {
         runner_say(runner, "remote: %zu key(s) for %s, sshd key-only", keys->count, request->options->username);
@@ -300,8 +300,8 @@ static void write_notes(const software_request *request, error_list *errors) {
     }
     char *joined = string_list_join(&request->options->notes, "\n");
     char *text = text_format("%s\n", joined);
-    char *in_home = text_format("/home/%s/IMPRINT-SETUP-NOTES.txt", request->options->username);
-    target_write(request->target_root, "/etc/imprint/NOTES.txt", text, errors);
+    char *in_home = text_format("/home/%s/HUMNO-SETUP-NOTES.txt", request->options->username);
+    target_write(request->target_root, "/etc/humno/NOTES.txt", text, errors);
     target_write(request->target_root, in_home, text, errors);
     free(joined);
     free(text);

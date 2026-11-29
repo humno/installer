@@ -1,5 +1,5 @@
-#ifndef IMPRINT_CATALOG_H
-#define IMPRINT_CATALOG_H
+#ifndef HUMNO_CATALOG_H
+#define HUMNO_CATALOG_H
 
 #include "document.h"
 

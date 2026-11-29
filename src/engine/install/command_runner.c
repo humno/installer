@@ -55,7 +55,7 @@ void runner_say(command_runner *runner, const char *format, ...) {
     va_start(arguments, format);
     char *message = text_format_arguments(format, arguments);
     va_end(arguments);
-    fprintf(runner->log, "[imprint] %s\n", message);
+    fprintf(runner->log, "[humno] %s\n", message);
     fflush(runner->log);
     free(message);
 }

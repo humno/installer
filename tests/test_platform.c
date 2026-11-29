@@ -9,7 +9,7 @@ UTEST(platform, list_files_returns_sorted_regular_files_without_hidden_ones) {
     string_list_init(&names);
     error_list errors;
     error_list_init(&errors);
-    ASSERT_TRUE(platform_list_files(IMPRINT_TEST_FIXTURES "/listing", &names, &errors));
+    ASSERT_TRUE(platform_list_files(HUMNO_TEST_FIXTURES "/listing", &names, &errors));
     char *joined = string_list_join(&names, ",");
     ASSERT_STREQ("a.toml,b.toml", joined);
     free(joined);
@@ -21,18 +21,18 @@ UTEST(platform, list_files_of_a_missing_directory_is_an_error) {
     string_list_init(&names);
     error_list errors;
     error_list_init(&errors);
-    ASSERT_FALSE(platform_list_files(IMPRINT_TEST_FIXTURES "/listing/missing", &names, &errors));
+    ASSERT_FALSE(platform_list_files(HUMNO_TEST_FIXTURES "/listing/missing", &names, &errors));
     ASSERT_TRUE(error_list_mentions(&errors, "cannot open the directory"));
     error_list_free(&errors);
     string_list_free(&names);
 }
 
 UTEST(platform, is_directory_and_is_file) {
-    ASSERT_TRUE(platform_is_directory(IMPRINT_TEST_FIXTURES "/listing/nested"));
-    ASSERT_FALSE(platform_is_directory(IMPRINT_TEST_FIXTURES "/listing/a.toml"));
-    ASSERT_TRUE(platform_is_file(IMPRINT_TEST_FIXTURES "/listing/a.toml"));
-    ASSERT_FALSE(platform_is_file(IMPRINT_TEST_FIXTURES "/listing/nested"));
-    ASSERT_FALSE(platform_is_file(IMPRINT_TEST_FIXTURES "/listing/missing.toml"));
+    ASSERT_TRUE(platform_is_directory(HUMNO_TEST_FIXTURES "/listing/nested"));
+    ASSERT_FALSE(platform_is_directory(HUMNO_TEST_FIXTURES "/listing/a.toml"));
+    ASSERT_TRUE(platform_is_file(HUMNO_TEST_FIXTURES "/listing/a.toml"));
+    ASSERT_FALSE(platform_is_file(HUMNO_TEST_FIXTURES "/listing/nested"));
+    ASSERT_FALSE(platform_is_file(HUMNO_TEST_FIXTURES "/listing/missing.toml"));
 }
 
 UTEST(platform, temporary_file_reads_back_what_was_written) {
@@ -48,11 +48,11 @@ UTEST(platform, temporary_file_reads_back_what_was_written) {
 
 #ifdef _WIN32
 
-#define ROOT_WITH_SPACES_AND_TRAILING_BACKSLASH "C:\\Users\\Some One\\imprint\\"
+#define ROOT_WITH_SPACES_AND_TRAILING_BACKSLASH "C:\\Users\\Some One\\humno\\"
 
 UTEST(platform, quote_keeps_spaces_and_doubles_a_trailing_backslash) {
     char *quoted = platform_quote_argument(ROOT_WITH_SPACES_AND_TRAILING_BACKSLASH);
-    ASSERT_STREQ("\"C:\\Users\\Some One\\imprint\\\\\"", quoted);
+    ASSERT_STREQ("\"C:\\Users\\Some One\\humno\\\\\"", quoted);
     free(quoted);
 }
 
@@ -83,7 +83,7 @@ UTEST(platform, run_capture_refuses_an_argument_cmd_would_reinterpret_and_says_w
 
 #else
 
-#define ROOT_WITH_SPACES_AND_TRAILING_BACKSLASH "/home/Some One/imprint\\"
+#define ROOT_WITH_SPACES_AND_TRAILING_BACKSLASH "/home/Some One/humno\\"
 
 UTEST(platform, quote_keeps_spaces_and_escapes_single_quotes) {
     char *quoted = platform_quote_argument("/home/Some One/it's");
@@ -102,19 +102,19 @@ UTEST(platform, run_capture_returns_the_output_and_the_exit_status) {
 }
 
 UTEST(platform, run_capture_passes_an_argument_with_spaces_intact) {
-    const char *const arguments[] = { "printf", "%s|", "/home/Some One/imprint", NULL };
+    const char *const arguments[] = { "printf", "%s|", "/home/Some One/humno", NULL };
     error_list errors;
     error_list_init(&errors);
     char *output = NULL;
     ASSERT_EQ(0, platform_run_capture(arguments, &output, &errors));
-    ASSERT_STREQ("/home/Some One/imprint|", output);
+    ASSERT_STREQ("/home/Some One/humno|", output);
     free(output);
 }
 
 #endif
 
 UTEST(platform, run_capture_delivers_a_root_with_spaces_and_a_trailing_backslash_intact) {
-    const char *const arguments[] = { IMPRINT_TEST_ARGUMENT_ECHO, ROOT_WITH_SPACES_AND_TRAILING_BACKSLASH, "plain", NULL };
+    const char *const arguments[] = { HUMNO_TEST_ARGUMENT_ECHO, ROOT_WITH_SPACES_AND_TRAILING_BACKSLASH, "plain", NULL };
     error_list errors;
     error_list_init(&errors);
     char *output = NULL;

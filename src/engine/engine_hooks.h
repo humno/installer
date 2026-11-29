@@ -1,5 +1,5 @@
-#ifndef IMPRINT_ENGINE_HOOKS_H
-#define IMPRINT_ENGINE_HOOKS_H
+#ifndef HUMNO_ENGINE_HOOKS_H
+#define HUMNO_ENGINE_HOOKS_H
 
 #include <stdio.h>
 

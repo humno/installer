@@ -65,7 +65,7 @@ static bool git_available(cli_context *context, error_list *errors) {
     bool available = run_git(context, arguments, NULL, &ignored);
     error_list_free(&ignored);
     if (!available) {
-        error_push(errors, NULL, 0, "git is not on PATH: install git and run imprint again");
+        error_push(errors, NULL, 0, "git is not on PATH: install git and run humno again");
     }
     return available;
 }
@@ -121,7 +121,7 @@ static bool is_owner_and_repository(const char *location) {
 }
 
 /**
- * @implNote Git accepts more forms than these two (local paths, other host:path spellings); imprint allows only
+ * @implNote Git accepts more forms than these two (local paths, other host:path spellings); humno allows only
  * scheme:// URLs and git@host: because it must refuse a - at the start, or right after the scheme or git@, which
  * git or ssh would read as an option.
  */
@@ -206,7 +206,7 @@ static bool switch_data(const char *root, const char *data_directory, const char
 
 static int point_data_at(const char *root, const data_source *parsed, cli_context *context, error_list *errors) {
     if (!git_available(context, errors)) {
-        return IMPRINT_EXIT_ENVIRONMENT;
+        return HUMNO_EXIT_ENVIRONMENT;
     }
     char *data_directory = path_join(root, "data");
     char *url = NULL;
@@ -222,23 +222,23 @@ static int point_data_at(const char *root, const data_source *parsed, cli_contex
            switch_data(root, data_directory, url, reference, context, &commit, errors);
     if (done) {
         fprintf(context->output, "data now at %s @ %s (%.*s)\n", url, reference, SHORT_COMMIT_LENGTH, commit);
-        fputs("The data pointer stays uncommitted in imprint: commit inside data/ and push that repository.\n",
+        fputs("The data pointer stays uncommitted in humno: commit inside data/ and push that repository.\n",
               context->output);
     }
     free(commit);
     free(url);
     free(data_directory);
-    return done ? IMPRINT_EXIT_OK : IMPRINT_EXIT_ENVIRONMENT;
+    return done ? HUMNO_EXIT_OK : HUMNO_EXIT_ENVIRONMENT;
 }
 
 int command_data_use(const char *root, const char *source, cli_context *context) {
     data_source parsed = { NULL, NULL };
     if (source != NULL && !parse_data_source(source, &parsed)) {
-        fprintf(context->error_output, "imprint: '%s' is not owner/repo[@ref] or a git URL\n\n%s", source,
+        fprintf(context->error_output, "humno: '%s' is not owner/repo[@ref] or a git URL\n\n%s", source,
                 cli_usage());
         free(parsed.url);
         free(parsed.reference);
-        return IMPRINT_EXIT_USAGE;
+        return HUMNO_EXIT_USAGE;
     }
     error_list errors;
     error_list_init(&errors);
@@ -252,7 +252,7 @@ static int check_new_catalog(const char *catalog_directory, const char *data_dir
                              const char *current, cli_context *context, error_list *errors) {
     if (strcmp(previous, current) == 0) {
         fprintf(context->output, "The catalog is already at the newest commit (%.*s).\n", SHORT_COMMIT_LENGTH, current);
-        return IMPRINT_EXIT_OK;
+        return HUMNO_EXIT_OK;
     }
     catalog available;
     bool valid = catalog_load(catalog_directory, data_directory, &available, errors);
@@ -263,28 +263,28 @@ static int check_new_catalog(const char *catalog_directory, const char *data_dir
             error_push(errors, NULL, 0,
                        "the catalog is still at %.*s and does not validate with your data: run git -C %s checkout %s",
                        SHORT_COMMIT_LENGTH, current, catalog_directory, previous);
-            return IMPRINT_EXIT_ENVIRONMENT;
+            return HUMNO_EXIT_ENVIRONMENT;
         }
         error_push(errors, NULL, 0, "kept the catalog at %.*s: the newest catalog does not validate with your data",
                    SHORT_COMMIT_LENGTH, previous);
-        return IMPRINT_EXIT_INVALID;
+        return HUMNO_EXIT_INVALID;
     }
     fprintf(context->output,
             "The catalog moved from %.*s to %.*s.\n"
-            "Commit the new pin in imprint: git add catalog && git commit -m \"chore(catalog): move the catalog pin\"\n",
+            "Commit the new pin in humno: git add catalog && git commit -m \"chore(catalog): move the catalog pin\"\n",
             SHORT_COMMIT_LENGTH, previous, SHORT_COMMIT_LENGTH, current);
-    return IMPRINT_EXIT_OK;
+    return HUMNO_EXIT_OK;
 }
 
 static int move_catalog_pin(const char *root, cli_context *context, error_list *errors) {
     if (!git_available(context, errors)) {
-        return IMPRINT_EXIT_ENVIRONMENT;
+        return HUMNO_EXIT_ENVIRONMENT;
     }
     char *catalog_directory = path_join(root, "catalog");
     char *data_directory = path_join(root, "data");
     char *previous = NULL;
     char *current = NULL;
-    int exit_code = IMPRINT_EXIT_ENVIRONMENT;
+    int exit_code = HUMNO_EXIT_ENVIRONMENT;
     const char *const head[] = { "git", "-C", catalog_directory, "rev-parse", "HEAD", NULL };
     const char *const fetch[] = { "git", "-C", catalog_directory, "fetch", "-q", "origin", REMOTE_DEFAULT_BRANCH, NULL };
     const char *const checkout[] = { "git", "-C", catalog_directory, "checkout", "-q", "FETCH_HEAD", NULL };

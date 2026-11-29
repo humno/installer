@@ -353,7 +353,7 @@ bool install_review(ui *screen, install_options *options, const disk_list *disks
         char *items[FIELD_COUNT];
         build_items(options, disks, items);
         size_t chosen = 0;
-        bool picked = ui_menu(screen, "imprint install: review, then START", (const char *const *)items, FIELD_COUNT,
+        bool picked = ui_menu(screen, "humno install: review, then START", (const char *const *)items, FIELD_COUNT,
                               &chosen);
         free_items(items);
         if (!picked) {
