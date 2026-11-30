@@ -10,6 +10,7 @@ add_library(humno_core STATIC
     platform_common.c
     catalog.c
     catalog_validate.c
+    catalog_app_data.c
     setup_merge.c
     setup.c
     resolve.c

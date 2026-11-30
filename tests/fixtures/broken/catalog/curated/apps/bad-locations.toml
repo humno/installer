@@ -1,0 +1,12 @@
+id = "bad-locations"
+name = "Bad locations"
+
+[install.arch]
+packages = ["bad"]
+
+[locations]
+windows = "C:/Users/someone/App"
+linux = "/home/someone/.app"
+flatpak = "~/.config/app"
+macos = '~\Library\App'
+beos = "~/app"

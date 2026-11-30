@@ -1,0 +1,10 @@
+id = "wrong-kinds"
+name = "Wrong kinds"
+sources = [1]
+notes = 2
+unverified = [3]
+locations = "~/.app"
+files = ["cache/"]
+
+[install]
+windows = "app"
