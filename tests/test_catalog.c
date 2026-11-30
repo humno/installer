@@ -150,8 +150,15 @@ UTEST(catalog, every_broken_app_data_rule_is_reported) {
         "the setup tool owns it through chezmoi",
         "config.files[1].path: '~/.var/app/org.owner/config/owner/snippets/a.json' is a setting of this app "
         "(locations.flatpak)",
+        "files.portable[1]: '*/profiles/' must be a folder ('.' or ending in '/') without '*'",
+        "files.portable[0]: 'save.dat' must be a folder ('.' or ending in '/') without '*'",
+        "files.backup[0]: '*/db/' must be a folder",
+        "bad-carried.toml:11: files.portable: lists paths, so files.priority is required",
+        "files.priority: 101 is not a priority from 0 to 100",
+        "files.priority: only portable paths have a priority, and none is listed",
+        "files.priority: must be an integer, found string",
     };
-    const char *const accepted[] = { "'keep/' must", "'.' must", "'*/profiles/' must", "unverified[1]",
+    const char *const accepted[] = { "'keep/' must", "'.' must", "'worlds/' must", "'db/' must", "unverified[1]",
                                      "config.files[2]", "config.files[3]" };
     catalog loaded;
     error_list errors;
