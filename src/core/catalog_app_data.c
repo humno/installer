@@ -1,5 +1,6 @@
 #include "catalog_app_data.h"
 
+#include "catalog_files.h"
 #include "text.h"
 
 #include <stdlib.h>
@@ -29,6 +30,8 @@ static const char *const FILE_KEYS[] = { "settings", "encrypted", "portable", "b
 static const char *const FILE_CLASSES[] = { "settings", "portable", "backup", "local" };
 static const char *const PATH_LISTS[] = { "settings", "encrypted", "portable", "backup", "local" };
 static const char *const SYNCED_CLASSES[] = { "settings", "encrypted", "portable", "backup" };
+/** @implNote config.files is written on the installed Linux system, so only the locations it can land in count. */
+static const char *const CONFIG_FILE_LOCATIONS[] = { "linux", "flatpak" };
 
 /** @implNote The folder must end at a separator, so "~user" or "%APPDATA%x" is not read as a known folder. */
 static bool starts_with_folder(const char *path, const char *folder) {
@@ -221,6 +224,66 @@ static bool check_files(const document_node *entry, const document_node *files, 
     return valid;
 }
 
+static const char *without_home(const char *path) {
+    return strncmp(path, "~/", 2) == 0 ? path + 2 : path;
+}
+
+static const char *path_inside_location(const char *path, const char *location) {
+    const char *relative_path = without_home(path);
+    const char *relative_location = without_home(location);
+    if (!starts_with_folder(relative_path, relative_location)) {
+        return NULL;
+    }
+    const char *inside = relative_path + strlen(relative_location);
+    return inside[0] == '/' ? inside + 1 : inside;
+}
+
+static const char *settings_location_of(const document_node *locations, const document_node *files, const char *path) {
+    for (size_t index = 0; index < COUNT_OF(CONFIG_FILE_LOCATIONS); index++) {
+        const document_node *location = document_get(locations, CONFIG_FILE_LOCATIONS[index]);
+        const char *inside = location != NULL && location->kind == DOCUMENT_STRING
+                                 ? path_inside_location(path, location->string_value)
+                                 : NULL;
+        if (inside == NULL || inside[0] == '\0') {
+            continue;
+        }
+        catalog_file_match match = catalog_files_classify(files, inside);
+        bool is_setting = match.file_class == CATALOG_FILE_SETTINGS;
+        catalog_files_match_free(&match);
+        if (is_setting) {
+            return CONFIG_FILE_LOCATIONS[index];
+        }
+    }
+    return NULL;
+}
+
+static bool check_config_files_are_not_settings(const document_node *entry, const document_node *locations,
+                                                const document_node *files, error_list *errors) {
+    const document_node *config = document_get(entry, "config");
+    const document_node *config_files = config != NULL && config->kind == DOCUMENT_TABLE
+                                            ? document_get(config, "files")
+                                            : NULL;
+    bool valid = true;
+    for (size_t index = 0; config_files != NULL && config_files->kind == DOCUMENT_ARRAY &&
+                           index < config_files->child_count;
+         index++) {
+        const document_node *item = config_files->children[index];
+        const document_node *path = item->kind == DOCUMENT_TABLE ? document_get(item, "path") : NULL;
+        if (path == NULL || path->kind != DOCUMENT_STRING) {
+            continue;
+        }
+        const char *location = settings_location_of(locations, files, path->string_value);
+        if (location != NULL) {
+            document_error(errors, path,
+                           "'%s' is a setting of this app (locations.%s): the setup tool owns it through chezmoi, "
+                           "so config.files may not write it",
+                           path->string_value, location);
+            valid = false;
+        }
+    }
+    return valid;
+}
+
 static const document_node *find_dotted(const document_node *entry, const char *dotted) {
     char *copy = text_duplicate(dotted);
     const document_node *node = entry;
@@ -274,6 +337,9 @@ bool catalog_validate_app_data(const document_node *entry, error_list *errors) {
         valid = (files == NULL || check_files(entry, files, errors)) && valid;
     } else {
         valid = false;
+    }
+    if (locations != NULL && locations->kind == DOCUMENT_TABLE && files != NULL && files->kind == DOCUMENT_TABLE) {
+        valid = check_config_files_are_not_settings(entry, locations, files, errors) && valid;
     }
     return valid;
 }
