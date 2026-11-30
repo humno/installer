@@ -1,0 +1,4 @@
+id = "git"
+
+[install.arch]
+packages = ["git"]

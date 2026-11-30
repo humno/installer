@@ -10,18 +10,29 @@
 
 typedef bool (*entry_validator)(const document_node *entry, error_list *errors);
 
+/**
+ * @implNote The catalog's folders are read in order, each replacing an entry of an earlier one with the same id;
+ * only the first must exist, so a catalog without curated apps still loads.
+ */
 typedef struct entry_kind {
     const char *label;
-    const char *catalog_subdirectory;
+    const char *catalog_subdirectories[2];
     const char *data_subdirectory;
     entry_validator validate;
 } entry_kind;
 
+typedef struct entry_layer {
+    const entry_set *replaced;
+    const char *replaced_owner;
+    bool is_overlay;
+} entry_layer;
+
 static const entry_kind ENTRY_KINDS[] = {
-    { "app", "generated/apps", "catalog/apps", catalog_validate_app },
-    { "distro", "curated/distros", "catalog/distros", catalog_validate_distro },
-    { "window manager", "curated/window-managers", "catalog/window-managers", catalog_validate_window_manager },
-    { "bootloader", "curated/bootloaders", "catalog/bootloaders", catalog_validate_bootloader },
+    { "app", { "generated/apps", "curated/apps" }, "catalog/apps", catalog_validate_app },
+    { "distro", { "curated/distros", NULL }, "catalog/distros", catalog_validate_distro },
+    { "window manager", { "curated/window-managers", NULL }, "catalog/window-managers",
+      catalog_validate_window_manager },
+    { "bootloader", { "curated/bootloaders", NULL }, "catalog/bootloaders", catalog_validate_bootloader },
 };
 
 static entry_set *set_of_kind(catalog *loaded, size_t kind) {
@@ -94,7 +105,7 @@ static bool check_identity(const document_node *node, const char *path, const ch
     return true;
 }
 
-static bool load_entry(const char *directory, const char *file_name, const entry_kind *kind, const entry_set *replaced,
+static bool load_entry(const char *directory, const char *file_name, const entry_kind *kind, const entry_layer *layer,
                        catalog_entry *entry, error_list *errors) {
     char *path = path_join(directory, file_name);
     document_node *node = document_load_file(path, errors);
@@ -105,9 +116,10 @@ static bool load_entry(const char *directory, const char *file_name, const entry
     char *stem = entry_stem(file_name);
     bool valid = check_identity(node, path, stem, errors);
     valid = kind->validate(node, errors) && valid;
-    if (!valid && replaced != NULL && catalog_find(replaced, stem) != NULL) {
-        error_push(errors, path, 0, "this %s replaces the catalog's '%s' as a whole, so it needs every required field",
-                   kind->label, stem);
+    bool replaces = layer->replaced != NULL && catalog_find(layer->replaced, stem) != NULL;
+    if (!valid && replaces) {
+        error_push(errors, path, 0, "this %s replaces %s '%s' as a whole, so it needs every required field",
+                   kind->label, layer->replaced_owner, stem);
     }
     free(stem);
     if (!valid) {
@@ -118,12 +130,12 @@ static bool load_entry(const char *directory, const char *file_name, const entry
     entry->id = text_duplicate(document_get(node, "id")->string_value);
     entry->name = text_duplicate(document_get(node, "name")->string_value);
     entry->origin = path;
-    entry->overridden = replaced != NULL && catalog_find(replaced, entry->id) != NULL;
+    entry->overridden = layer->is_overlay && replaces;
     entry->node = node;
     return true;
 }
 
-static bool load_directory(const char *directory, const entry_kind *kind, entry_set *set, bool is_overlay,
+static bool load_directory(const char *directory, const entry_kind *kind, entry_set *set, const entry_layer *layer,
                            error_list *errors) {
     string_list names;
     string_list stems;
@@ -141,7 +153,7 @@ static bool load_directory(const char *directory, const entry_kind *kind, entry_
         }
         free(stem);
         catalog_entry entry;
-        if (!first || !load_entry(directory, names.items[index], kind, is_overlay ? set : NULL, &entry, errors)) {
+        if (!first || !load_entry(directory, names.items[index], kind, layer, &entry, errors)) {
             valid = false;
             continue;
         }
@@ -152,23 +164,46 @@ static bool load_directory(const char *directory, const entry_kind *kind, entry_
     return valid;
 }
 
+static bool load_optional_directory(const char *directory, const char *subdirectory, const entry_kind *kind_definition,
+                                    entry_set *set, const entry_layer *layer, error_list *errors) {
+    char *path = path_join(directory, subdirectory);
+    bool valid = !platform_is_directory(path) || load_directory(path, kind_definition, set, layer, errors);
+    free(path);
+    return valid;
+}
+
+static bool load_curated_directories(const char *catalog_directory, const entry_kind *kind_definition, entry_set *set,
+                                     error_list *errors) {
+    const entry_layer curated_layer = { set, "the generated", false };
+    bool valid = true;
+    for (size_t index = 1; index < COUNT_OF(kind_definition->catalog_subdirectories); index++) {
+        const char *subdirectory = kind_definition->catalog_subdirectories[index];
+        if (subdirectory != NULL) {
+            valid = load_optional_directory(catalog_directory, subdirectory, kind_definition, set, &curated_layer,
+                                            errors) && valid;
+        }
+    }
+    return valid;
+}
+
 static bool load_kind(const char *catalog_directory, const char *data_directory, size_t kind, catalog *loaded,
                       error_list *errors) {
-    bool valid = true;
-    char *shipped = path_join(catalog_directory, ENTRY_KINDS[kind].catalog_subdirectory);
+    const entry_kind *kind_definition = &ENTRY_KINDS[kind];
+    entry_set *set = set_of_kind(loaded, kind);
+    char *shipped = path_join(catalog_directory, kind_definition->catalog_subdirectories[0]);
     if (!platform_is_directory(shipped)) {
         error_push(errors, shipped, 0, "missing: the catalog submodule is not checked out (run: git submodule update --init)");
-        valid = false;
-    } else {
-        valid = load_directory(shipped, &ENTRY_KINDS[kind], set_of_kind(loaded, kind), false, errors);
+        free(shipped);
+        return false;
     }
+    const entry_layer first_layer = { NULL, NULL, false };
+    bool valid = load_directory(shipped, kind_definition, set, &first_layer, errors);
     free(shipped);
+    valid = load_curated_directories(catalog_directory, kind_definition, set, errors) && valid;
     if (data_directory != NULL) {
-        char *overlay = path_join(data_directory, ENTRY_KINDS[kind].data_subdirectory);
-        if (platform_is_directory(overlay)) {
-            valid = load_directory(overlay, &ENTRY_KINDS[kind], set_of_kind(loaded, kind), true, errors) && valid;
-        }
-        free(overlay);
+        const entry_layer overlay_layer = { set, "the catalog's", true };
+        valid = load_optional_directory(data_directory, kind_definition->data_subdirectory, kind_definition, set,
+                                        &overlay_layer, errors) && valid;
     }
     return valid;
 }

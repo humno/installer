@@ -1,0 +1,6 @@
+id = "bad-windows"
+name = "Bad windows"
+unverified = ["locations.macos", "install.windows"]
+
+[install.windows]
+choco = ["app"]

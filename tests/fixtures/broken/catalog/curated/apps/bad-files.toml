@@ -1,0 +1,15 @@
+id = "bad-files"
+name = "Bad files"
+
+[install.arch]
+packages = ["bad"]
+
+[locations]
+linux = "~/.app"
+
+[files]
+settings = ["../outside", "shared/"]
+encrypted = ["secret.key"]
+portable = ["shared/"]
+local = ["/var/cache/app"]
+cache = ["tmp/"]

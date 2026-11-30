@@ -9,6 +9,11 @@ apps = [
     "jetbrains-toolbox",
     "ssh",
     "tailscale",
+    "bambu-studio",
+    "zen-browser",
+    "modrinth-app",
+    "lunar-client",
+    "ledger-live",
 ]
 bootloader = "grub"
 extra_aur = [
@@ -16,17 +21,12 @@ extra_aur = [
     "github-desktop-bin",
     "google-cloud-cli",
     "jackett-bin",
-    "ledger-live-bin",
     "ledger-udev",
-    "lunar-client",
     "proton-pass-bin",
 ]
 flatpaks = [
-    "com.bambulab.BambuStudio",
     "com.stremio.Stremio",
-    "app.zen_browser.zen",
     "io.ente.auth",
-    "com.modrinth.ModrinthApp",
     "com.yubico.yubioath",
     "org.vinegarhq.Sober",
     "com.github.IsmaelMartinez.teams_for_linux",
