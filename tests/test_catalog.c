@@ -146,8 +146,13 @@ UTEST(catalog, every_broken_app_data_rule_is_reported) {
         "files.settings[2]: 'd/../e' must be a path inside the location",
         "empty-tables.toml:4: install: names no platform",
         "locations: names no location",
+        "config.files[0].path: '~/.config/owner/settings.json' is a setting of this app (locations.linux): "
+        "the setup tool owns it through chezmoi",
+        "config.files[1].path: '~/.var/app/org.owner/config/owner/snippets/a.json' is a setting of this app "
+        "(locations.flatpak)",
     };
-    const char *const accepted[] = { "'keep/' must", "'.' must", "'*/profiles/' must", "unverified[1]" };
+    const char *const accepted[] = { "'keep/' must", "'.' must", "'*/profiles/' must", "unverified[1]",
+                                     "config.files[2]", "config.files[3]" };
     catalog loaded;
     error_list errors;
     error_list_init(&errors);
