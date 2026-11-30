@@ -1,1 +1,1 @@
-echo "first ran in stage $IMPRINT_STAGE"
+echo "first ran in stage $HUMNO_STAGE"

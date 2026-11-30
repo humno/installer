@@ -141,7 +141,7 @@ static document_node *convert_item(const cJSON *item, const json_conversion *con
     if (cJSON_IsBool(item)) {
         return document_new_boolean(cJSON_IsTrue(item), conversion->file, 0);
     }
-    error_push(conversion->errors, conversion->file, 0, "%s: null is not supported in imprint files", path);
+    error_push(conversion->errors, conversion->file, 0, "%s: null is not supported in humno files", path);
     return NULL;
 }
 

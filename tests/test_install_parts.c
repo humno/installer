@@ -12,8 +12,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define INSTALL_FIXTURES IMPRINT_TEST_FIXTURES "/install"
-#define WORK IMPRINT_TEST_WORK
+#define INSTALL_FIXTURES HUMNO_TEST_FIXTURES "/install"
+#define WORK HUMNO_TEST_WORK
 
 static char *read_fixture(const char *path) {
     error_list errors;
@@ -25,7 +25,7 @@ static char *read_fixture(const char *path) {
 }
 
 static bool load_disks(disk_list *disks) {
-    char *json = read_fixture(IMPRINT_TEST_FIXTURES "/lsblk/p53.json");
+    char *json = read_fixture(HUMNO_TEST_FIXTURES "/lsblk/p53.json");
     error_list errors;
     error_list_init(&errors);
     disk_list_init(disks);
@@ -283,25 +283,25 @@ UTEST(install_layout, btrfs_formats_with_f_and_mounts_five_subvolumes_in_order) 
     resolved_setup_free(&resolved);
 }
 
-UTEST(install_offline, both_stick_layouts_are_found_and_imprint_wins) {
+UTEST(install_offline, both_stick_layouts_are_found_and_humno_wins) {
     char *stick = fresh_directory("stick-both");
     write_file(stick, "ventoy-deploy/offline/offline.db", "db");
     write_file(stick, "ventoy-deploy/offline-aur/offline-aur.db", "db");
     write_file(stick, "ventoy-deploy/offline-flatpak/.ostree/repo/config", "x");
     write_file(stick, "ventoy-deploy/personal/tailscale-authkey", "key");
-    write_file(stick, "imprint/offline/offline.db", "db");
+    write_file(stick, "humno/offline/offline.db", "db");
     offline_stick found;
     offline_stick_find(stick, &found);
-    char *imprint_repository = path_join(stick, "imprint/offline");
+    char *humno_repository = path_join(stick, "humno/offline");
     char *aur = path_join(stick, "ventoy-deploy/offline-aur");
     char *flatpak = path_join(stick, "ventoy-deploy/offline-flatpak");
     char *personal = path_join(stick, "ventoy-deploy/personal");
-    ASSERT_STREQ(imprint_repository, found.repository);
+    ASSERT_STREQ(humno_repository, found.repository);
     ASSERT_STREQ(aur, found.aur_repository);
     ASSERT_STREQ(flatpak, found.flatpak_export);
     ASSERT_STREQ(personal, found.personal);
     offline_stick_free(&found);
-    free(imprint_repository);
+    free(humno_repository);
     free(aur);
     free(flatpak);
     free(personal);
@@ -350,8 +350,8 @@ UTEST(install_offline, attach_then_detach_leaves_the_target_as_it_was) {
     ASSERT_TRUE(offline_attach(&runner, &stick, target, &errors));
     char *conf_path = path_join(target, "etc/pacman.conf");
     char *attached = read_fixture(conf_path);
-    ASSERT_TRUE(strstr(attached, "[offline]\nServer = file:///var/lib/imprint-offline\n\n[offline-aur]\nSigLevel = "
-                                 "Optional TrustAll\nServer = file:///var/lib/imprint-offline-aur\n\n[core]") != NULL);
+    ASSERT_TRUE(strstr(attached, "[offline]\nServer = file:///var/lib/humno-offline\n\n[offline-aur]\nSigLevel = "
+                                 "Optional TrustAll\nServer = file:///var/lib/humno-offline-aur\n\n[core]") != NULL);
     offline_stand_in_missing_databases(&runner, target, &errors);
     ASSERT_EQ((size_t)1, fake_runner_count(&runner, "tar -czf"));
     char *aur_stand_in = text_format("tar -czf %s/var/lib/pacman/sync/offline-aur.db", target);
@@ -363,7 +363,7 @@ UTEST(install_offline, attach_then_detach_leaves_the_target_as_it_was) {
     char *restored = read_fixture(mirror_path);
     ASSERT_STREQ(conf, detached);
     ASSERT_STREQ(mirrors, restored);
-    char *stand_ins = path_join(target, "var/lib/pacman/sync/.imprint-stand-ins");
+    char *stand_ins = path_join(target, "var/lib/pacman/sync/.humno-stand-ins");
     ASSERT_FALSE(platform_is_file(stand_ins));
     free(stand_ins);
     free(attached);
@@ -387,7 +387,7 @@ UTEST(install_base, the_password_never_reaches_a_command_line_and_its_file_is_re
     for (size_t index = 0; index < commands->count; index++) {
         ASSERT_TRUE(strstr(commands->items[index], "s3cret-word") == NULL);
     }
-    char *file = path_join(target, "root/.imprint-password");
+    char *file = path_join(target, "root/.humno-password");
     ASSERT_FALSE(platform_is_file(file));
     free(file);
     error_list_free(&errors);
@@ -470,7 +470,7 @@ UTEST(install_software, aur_from_the_stick_through_pacman_and_a_missing_one_name
     ASSERT_TRUE(software_install(&runner, &request, &problems, &errors));
     char *from_repository = text_format("arch-chroot %s pacman -S --noconfirm --needed in-repository-bin", target);
     char *sideload = text_format("arch-chroot %s flatpak install -y --noninteractive "
-                                 "--sideload-repo=/var/lib/imprint-flatpak/.ostree/repo flathub org.example.App", target);
+                                 "--sideload-repo=/var/lib/humno-flatpak/.ostree/repo flathub org.example.App", target);
     char *greeter = text_format("arch-chroot %s pacman -S --noconfirm --needed lightdm lightdm-gtk-greeter", target);
     char *enable = text_format("arch-chroot %s systemctl enable lightdm", target);
     ASSERT_TRUE(fake_runner_ran(&runner, from_repository));

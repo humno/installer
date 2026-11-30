@@ -43,7 +43,7 @@ static size_t occurrences(const char *text, const char *fragment) {
 UTEST(ui, menu_returns_the_chosen_item) {
     terminal opened = open_terminal("2\n", false);
     size_t chosen = 0;
-    ASSERT_TRUE(ui_menu(opened.interface, "imprint", ACTIONS, 3, &chosen));
+    ASSERT_TRUE(ui_menu(opened.interface, "humno", ACTIONS, 3, &chosen));
     char *shown = close_terminal(&opened);
     ASSERT_EQ((size_t)1, chosen);
     ASSERT_TRUE(strstr(shown, " 2) Show a setup") != NULL);
@@ -54,7 +54,7 @@ UTEST(ui, menu_returns_the_chosen_item) {
 UTEST(ui, menu_accepts_windows_line_endings) {
     terminal opened = open_terminal("3\r\n", false);
     size_t chosen = 0;
-    ASSERT_TRUE(ui_menu(opened.interface, "imprint", ACTIONS, 3, &chosen));
+    ASSERT_TRUE(ui_menu(opened.interface, "humno", ACTIONS, 3, &chosen));
     free(close_terminal(&opened));
     ASSERT_EQ((size_t)2, chosen);
 }
@@ -62,7 +62,7 @@ UTEST(ui, menu_accepts_windows_line_endings) {
 UTEST(ui, menu_asks_again_after_a_letter_or_a_number_out_of_range) {
     terminal opened = open_terminal("x\n9\n0\n-1\n1\n", false);
     size_t chosen = 5;
-    ASSERT_TRUE(ui_menu(opened.interface, "imprint", ACTIONS, 3, &chosen));
+    ASSERT_TRUE(ui_menu(opened.interface, "humno", ACTIONS, 3, &chosen));
     char *shown = close_terminal(&opened);
     ASSERT_EQ((size_t)0, chosen);
     ASSERT_EQ((size_t)4, occurrences(shown, "Type one of the numbers shown."));
@@ -72,7 +72,7 @@ UTEST(ui, menu_asks_again_after_a_letter_or_a_number_out_of_range) {
 UTEST(ui, the_end_of_input_cancels_instead_of_looping) {
     terminal opened = open_terminal("abc", false);
     size_t chosen = 0;
-    ASSERT_FALSE(ui_menu(opened.interface, "imprint", ACTIONS, 3, &chosen));
+    ASSERT_FALSE(ui_menu(opened.interface, "humno", ACTIONS, 3, &chosen));
     char *shown = close_terminal(&opened);
     ASSERT_EQ((size_t)1, occurrences(shown, "Type one of the numbers shown."));
     free(shown);
@@ -81,7 +81,7 @@ UTEST(ui, the_end_of_input_cancels_instead_of_looping) {
 UTEST(ui, the_end_of_input_with_nothing_typed_cancels_without_a_hint) {
     terminal opened = open_terminal("", false);
     size_t chosen = 7;
-    ASSERT_FALSE(ui_menu(opened.interface, "imprint", ACTIONS, 3, &chosen));
+    ASSERT_FALSE(ui_menu(opened.interface, "humno", ACTIONS, 3, &chosen));
     char *shown = close_terminal(&opened);
     ASSERT_EQ((size_t)7, chosen);
     ASSERT_EQ((size_t)0, occurrences(shown, "Type one of the numbers shown."));
@@ -91,7 +91,7 @@ UTEST(ui, the_end_of_input_with_nothing_typed_cancels_without_a_hint) {
 UTEST(ui, the_end_of_input_after_a_bad_answer_cancels_a_menu) {
     terminal opened = open_terminal("x\n9\n", false);
     size_t chosen = 7;
-    ASSERT_FALSE(ui_menu(opened.interface, "imprint", ACTIONS, 3, &chosen));
+    ASSERT_FALSE(ui_menu(opened.interface, "humno", ACTIONS, 3, &chosen));
     char *shown = close_terminal(&opened);
     ASSERT_EQ((size_t)7, chosen);
     ASSERT_EQ((size_t)2, occurrences(shown, "Type one of the numbers shown."));
@@ -111,7 +111,7 @@ UTEST(ui, the_end_of_input_after_a_bad_answer_cancels_choose_one) {
 UTEST(ui, q_goes_back) {
     terminal opened = open_terminal("q\n", false);
     size_t chosen = 0;
-    ASSERT_FALSE(ui_menu(opened.interface, "imprint", ACTIONS, 3, &chosen));
+    ASSERT_FALSE(ui_menu(opened.interface, "humno", ACTIONS, 3, &chosen));
     free(close_terminal(&opened));
 }
 
@@ -131,7 +131,7 @@ UTEST(ui, an_over_long_line_is_rejected_whole) {
     strcpy(typed + 300, "\n2\n");
     terminal opened = open_terminal(typed, false);
     size_t chosen = 0;
-    ASSERT_TRUE(ui_menu(opened.interface, "imprint", ACTIONS, 3, &chosen));
+    ASSERT_TRUE(ui_menu(opened.interface, "humno", ACTIONS, 3, &chosen));
     char *shown = close_terminal(&opened);
     ASSERT_EQ((size_t)1, chosen);
     ASSERT_EQ((size_t)1, occurrences(shown, "Type one of the numbers shown."));
@@ -144,7 +144,7 @@ UTEST(ui, an_over_long_line_at_the_end_of_input_cancels) {
     typed[300] = '\0';
     terminal opened = open_terminal(typed, false);
     size_t chosen = 7;
-    ASSERT_FALSE(ui_menu(opened.interface, "imprint", ACTIONS, 3, &chosen));
+    ASSERT_FALSE(ui_menu(opened.interface, "humno", ACTIONS, 3, &chosen));
     char *shown = close_terminal(&opened);
     ASSERT_EQ((size_t)7, chosen);
     ASSERT_EQ((size_t)1, occurrences(shown, "Type one of the numbers shown."));
@@ -281,10 +281,10 @@ UTEST(ui, confirm_rejects_an_over_long_line_and_cancels_at_the_end_of_input) {
 UTEST(ui, colors_paint_the_title_and_errors) {
     terminal opened = open_terminal("1\n", true);
     size_t chosen = 0;
-    ASSERT_TRUE(ui_menu(opened.interface, "imprint", ACTIONS, 3, &chosen));
+    ASSERT_TRUE(ui_menu(opened.interface, "humno", ACTIONS, 3, &chosen));
     ui_log(opened.interface, UI_ERROR, "it broke");
     char *shown = close_terminal(&opened);
-    ASSERT_TRUE(strstr(shown, "\x1b[1mimprint") != NULL);
+    ASSERT_TRUE(strstr(shown, "\x1b[1mhumno") != NULL);
     ASSERT_TRUE(strstr(shown, "\x1b[31merror: ") != NULL);
     ASSERT_TRUE(strstr(shown, "it broke\n") != NULL);
     free(shown);
@@ -307,7 +307,7 @@ UTEST(ui_scripted, answers_are_used_in_order_and_recorded) {
     bool confirmed = false;
     char *name = NULL;
     bool selected[3] = { false, true, false };
-    ASSERT_TRUE(ui_menu(scripted, "imprint", ACTIONS, 3, &chosen));
+    ASSERT_TRUE(ui_menu(scripted, "humno", ACTIONS, 3, &chosen));
     ASSERT_TRUE(ui_confirm(scripted, "Erase it?", false, &confirmed));
     ASSERT_TRUE(ui_text(scripted, "User name", "user", &name));
     ASSERT_TRUE(ui_choose_many(scripted, "Which apps?", ACTIONS, 3, selected));
@@ -318,7 +318,7 @@ UTEST(ui_scripted, answers_are_used_in_order_and_recorded) {
     ASSERT_TRUE(selected[0]);
     ASSERT_FALSE(selected[1]);
     ASSERT_TRUE(selected[2]);
-    ASSERT_TRUE(strstr(ui_scripted_transcript(scripted), "menu: imprint\n") != NULL);
+    ASSERT_TRUE(strstr(ui_scripted_transcript(scripted), "menu: humno\n") != NULL);
     ASSERT_TRUE(strstr(ui_scripted_transcript(scripted), "log: warning: careful\n") != NULL);
     ASSERT_FALSE(ui_scripted_exhausted(scripted));
     free(name);
@@ -328,7 +328,7 @@ UTEST(ui_scripted, answers_are_used_in_order_and_recorded) {
 UTEST(ui_scripted, running_out_of_answers_cancels_and_is_noticed) {
     ui *scripted = ui_scripted_create(NULL, 0);
     size_t chosen = 0;
-    ASSERT_FALSE(ui_menu(scripted, "imprint", ACTIONS, 3, &chosen));
+    ASSERT_FALSE(ui_menu(scripted, "humno", ACTIONS, 3, &chosen));
     ASSERT_TRUE(ui_scripted_exhausted(scripted));
     ui_destroy(scripted);
 }
@@ -337,9 +337,9 @@ UTEST(ui_scripted, a_cancel_answer_does_not_clear_exhausted) {
     const char *const answers[] = { "9", "cancel" };
     ui *scripted = ui_scripted_create(answers, 2);
     size_t chosen = 0;
-    ASSERT_FALSE(ui_menu(scripted, "imprint", ACTIONS, 3, &chosen));
+    ASSERT_FALSE(ui_menu(scripted, "humno", ACTIONS, 3, &chosen));
     ASSERT_TRUE(ui_scripted_exhausted(scripted));
-    ASSERT_FALSE(ui_menu(scripted, "imprint", ACTIONS, 3, &chosen));
+    ASSERT_FALSE(ui_menu(scripted, "humno", ACTIONS, 3, &chosen));
     ASSERT_TRUE(ui_scripted_exhausted(scripted));
     ui_destroy(scripted);
 }
@@ -348,7 +348,7 @@ UTEST(ui_scripted, a_cancel_answer_alone_is_not_exhaustion) {
     const char *const answers[] = { "cancel" };
     ui *scripted = ui_scripted_create(answers, 1);
     size_t chosen = 0;
-    ASSERT_FALSE(ui_menu(scripted, "imprint", ACTIONS, 3, &chosen));
+    ASSERT_FALSE(ui_menu(scripted, "humno", ACTIONS, 3, &chosen));
     ASSERT_FALSE(ui_scripted_exhausted(scripted));
     ui_destroy(scripted);
 }

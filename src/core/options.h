@@ -1,5 +1,5 @@
-#ifndef IMPRINT_OPTIONS_H
-#define IMPRINT_OPTIONS_H
+#ifndef HUMNO_OPTIONS_H
+#define HUMNO_OPTIONS_H
 
 #include <stdbool.h>
 #include <stddef.h>

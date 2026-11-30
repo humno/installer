@@ -20,8 +20,8 @@ typedef struct install_paths {
 } install_paths;
 
 static int usage(FILE *error_output, const char *problem, const char *word) {
-    fprintf(error_output, "imprint-engine: %s '%s'\n\n%s", problem, word, ENGINE_USAGE);
-    return IMPRINT_EXIT_USAGE;
+    fprintf(error_output, "humno-engine: %s '%s'\n\n%s", problem, word, ENGINE_USAGE);
+    return HUMNO_EXIT_USAGE;
 }
 
 static char *parent_directory(const char *path) {
@@ -41,7 +41,7 @@ static char *absolute_or_default(const char *given, char *fallback, error_list *
     return platform_absolute_path(given, errors);
 }
 
-/** @implNote The stick carries <stick>/imprint/<setup>.json, so the stick and the data repo default from its place. */
+/** @implNote The stick carries <stick>/humno/<setup>.json, so the stick and the data repo default from its place. */
 static bool resolve_paths(const char *setup_file, const named_option *options, install_paths *paths,
                           error_list *errors) {
     memset(paths, 0, sizeof *paths);
@@ -102,7 +102,7 @@ int engine_install_run(int argument_count, const char *const *arguments, FILE *o
     error_list errors;
     error_list_init(&errors);
     install_paths paths;
-    int exit_code = IMPRINT_EXIT_ENVIRONMENT;
+    int exit_code = HUMNO_EXIT_ENVIRONMENT;
     ui *screen = NULL;
     if (resolve_paths(arguments[2], options, &paths, &errors)) {
         screen = options[4].value != NULL ? answers_screen(options[4].value, &errors)

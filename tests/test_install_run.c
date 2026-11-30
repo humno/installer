@@ -8,7 +8,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define INSTALL_FIXTURES IMPRINT_TEST_FIXTURES "/install"
+#define INSTALL_FIXTURES HUMNO_TEST_FIXTURES "/install"
 
 typedef struct run_fixture {
     command_runner runner;
@@ -20,8 +20,8 @@ static void fixture_open(run_fixture *fixture, const char *name) {
     error_list errors;
     error_list_init(&errors);
     fixture->lsblk = NULL;
-    file_read_all(IMPRINT_TEST_FIXTURES "/lsblk/p53.json", &fixture->lsblk, &errors);
-    fixture->target = path_join(IMPRINT_TEST_WORK, name);
+    file_read_all(HUMNO_TEST_FIXTURES "/lsblk/p53.json", &fixture->lsblk, &errors);
+    fixture->target = path_join(HUMNO_TEST_WORK, name);
     directory_make_all(fixture->target, &errors);
     error_list_free(&errors);
     fixture->runner = fake_runner_create(stderr);
@@ -57,13 +57,13 @@ UTEST(install_run, two_disks_install_in_order_with_both_grub_paths) {
     error_list_init(&errors);
     int exit_code = run_with(&fixture, answers, COUNT_OF(answers), &screen, &errors);
     error_list_print(&errors, stderr);
-    ASSERT_EQ(IMPRINT_EXIT_OK, exit_code);
+    ASSERT_EQ(HUMNO_EXIT_OK, exit_code);
     ASSERT_FALSE(ui_scripted_exhausted(screen));
     long partition = fake_runner_index(&fixture.runner, "sgdisk -Z /dev/nvme0n1");
     long pacstrap = fake_runner_index(&fixture.runner, "pacstrap -K");
     long fstab = fake_runner_index(&fixture.runner, "genfstab -U");
     char *entry = text_format("arch-chroot %s grub-install --target=x86_64-efi --efi-directory=/boot "
-                              "--bootloader-id=imprint", fixture.target);
+                              "--bootloader-id=humno", fixture.target);
     char *removable = text_format("arch-chroot %s grub-install --target=x86_64-efi --efi-directory=/boot --removable",
                                   fixture.target);
     char *unmount = text_format("umount -R %s", fixture.target);
@@ -90,7 +90,7 @@ UTEST(install_run, a_busy_target_is_detached_lazily_after_a_sync) {
     ui *screen = NULL;
     error_list errors;
     error_list_init(&errors);
-    ASSERT_EQ(IMPRINT_EXIT_OK, run_with(&fixture, answers, COUNT_OF(answers), &screen, &errors));
+    ASSERT_EQ(HUMNO_EXIT_OK, run_with(&fixture, answers, COUNT_OF(answers), &screen, &errors));
     char *lazily = text_format("umount -R -l %s", fixture.target);
     ASSERT_TRUE(fake_runner_index(&fixture.runner, lazily) > fake_runner_index(&fixture.runner, "sync"));
     free(lazily);
@@ -108,7 +108,7 @@ UTEST(install_run, start_without_a_password_shows_the_screen_again) {
     error_list errors;
     error_list_init(&errors);
     int exit_code = run_with(&fixture, answers, COUNT_OF(answers), &screen, &errors);
-    ASSERT_EQ(IMPRINT_EXIT_USAGE, exit_code);
+    ASSERT_EQ(HUMNO_EXIT_USAGE, exit_code);
     ASSERT_TRUE(strstr(ui_scripted_transcript(screen), "set the user's password first") != NULL);
     ASSERT_TRUE(error_list_mentions(&errors, "cancelled: nothing was changed"));
     ASSERT_EQ(-1L, fake_runner_index(&fixture.runner, "sgdisk"));
@@ -125,7 +125,7 @@ UTEST(install_run, a_used_disk_needs_its_name_typed) {
     error_list errors;
     error_list_init(&errors);
     int exit_code = run_with(&fixture, answers, COUNT_OF(answers), &screen, &errors);
-    ASSERT_EQ(IMPRINT_EXIT_USAGE, exit_code);
+    ASSERT_EQ(HUMNO_EXIT_USAGE, exit_code);
     ASSERT_TRUE(error_list_mentions(&errors, "/dev/nvme1n1 is not empty and its name was not typed"));
     ASSERT_EQ(-1L, fake_runner_index(&fixture.runner, "sgdisk"));
     ui_destroy(screen);
@@ -179,7 +179,7 @@ UTEST(install_run, a_disk_swapped_after_the_review_is_refused) {
                                 .target_root = fixture.target, .live_gpg_directory = "/nowhere",
                                 .disk = "/dev/nvme0n1", .screen = screen, .runner = &fixture.runner };
     int exit_code = install_run(&request, &errors);
-    ASSERT_NE(IMPRINT_EXIT_OK, exit_code);
+    ASSERT_NE(HUMNO_EXIT_OK, exit_code);
     ASSERT_TRUE(error_list_mentions(&errors, "changed since the review"));
     ASSERT_EQ(-1L, fake_runner_index(&fixture.runner, "sgdisk"));
     ui_destroy(screen);
@@ -206,7 +206,7 @@ static char *hooked_setup_file(void) {
     document_array_append(hooks, hook);
     document_table_set(resolved.setup, "hooks", hooks);
     char *hooked = resolved_setup_to_json(&resolved);
-    char *path = path_join(IMPRINT_TEST_WORK, "hooked-workstation.json");
+    char *path = path_join(HUMNO_TEST_WORK, "hooked-workstation.json");
     file_write_text(path, hooked, &errors);
     error_list_print(&errors, stderr);
     free(hooked);
@@ -234,7 +234,7 @@ static int run_hooked(run_fixture *fixture, const char *personal, const char *co
 static document_node *saved_storage(const run_fixture *fixture) {
     error_list errors;
     error_list_init(&errors);
-    char *path = path_join(fixture->target, "var/lib/imprint/firstboot/setup.json");
+    char *path = path_join(fixture->target, "var/lib/humno/firstboot/setup.json");
     char *json = NULL;
     resolved_setup resolved;
     resolved_setup_init(&resolved);
@@ -257,7 +257,7 @@ static const char *saved_text(const document_node *storage, const char *key) {
 }
 
 static char *personal_with_key(const char *name) {
-    char *personal = path_join(IMPRINT_TEST_WORK, name);
+    char *personal = path_join(HUMNO_TEST_WORK, name);
     char *key = path_join(personal, "tailscale.key");
     error_list errors;
     error_list_init(&errors);
@@ -275,7 +275,7 @@ UTEST(install_storage, the_default_node_is_the_data_partition_at_50_saved_for_th
     ui *screen = NULL;
     error_list errors;
     error_list_init(&errors);
-    ASSERT_EQ(IMPRINT_EXIT_OK, run_hooked(&fixture, NULL, answers, COUNT_OF(answers), &screen, &errors));
+    ASSERT_EQ(HUMNO_EXIT_OK, run_hooked(&fixture, NULL, answers, COUNT_OF(answers), &screen, &errors));
     document_node *storage = saved_storage(&fixture);
     ASSERT_TRUE(storage != NULL);
     ASSERT_STREQ("data-disk", saved_text(storage, "node"));
@@ -296,7 +296,7 @@ UTEST(install_storage, a_tailscale_key_on_the_stick_makes_join_the_default) {
     ui *screen = NULL;
     error_list errors;
     error_list_init(&errors);
-    ASSERT_EQ(IMPRINT_EXIT_OK, run_hooked(&fixture, personal, answers, COUNT_OF(answers), &screen, &errors));
+    ASSERT_EQ(HUMNO_EXIT_OK, run_hooked(&fixture, personal, answers, COUNT_OF(answers), &screen, &errors));
     document_node *storage = saved_storage(&fixture);
     ASSERT_TRUE(storage != NULL);
     ASSERT_TRUE(document_get(storage, "join")->boolean_value);
@@ -315,7 +315,7 @@ UTEST(install_storage, a_folder_and_threshold_0_only_once_confirmed) {
     ui *screen = NULL;
     error_list errors;
     error_list_init(&errors);
-    ASSERT_EQ(IMPRINT_EXIT_OK, run_hooked(&fixture, NULL, answers, COUNT_OF(answers), &screen, &errors));
+    ASSERT_EQ(HUMNO_EXIT_OK, run_hooked(&fixture, NULL, answers, COUNT_OF(answers), &screen, &errors));
     const char *transcript = ui_scripted_transcript(screen);
     ASSERT_TRUE(strstr(transcript, "the folder is an absolute path below /, not 'srv'") != NULL);
     ASSERT_TRUE(strstr(transcript, "the threshold was not changed") != NULL);
@@ -347,7 +347,7 @@ UTEST(install_storage, none_saves_no_path_and_no_join) {
     ui *screen = NULL;
     error_list errors;
     error_list_init(&errors);
-    ASSERT_EQ(IMPRINT_EXIT_OK, run_hooked(&fixture, personal, answers, COUNT_OF(answers), &screen, &errors));
+    ASSERT_EQ(HUMNO_EXIT_OK, run_hooked(&fixture, personal, answers, COUNT_OF(answers), &screen, &errors));
     ASSERT_TRUE(strstr(ui_scripted_transcript(screen), "choose a storage node first") != NULL);
     document_node *storage = saved_storage(&fixture);
     ASSERT_TRUE(storage != NULL);

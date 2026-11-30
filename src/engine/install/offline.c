@@ -8,16 +8,16 @@
 #include <stdlib.h>
 #include <string.h>
 
-const char FLATPAK_EXPORT_INSIDE[] = "/var/lib/imprint-flatpak";
+const char FLATPAK_EXPORT_INSIDE[] = "/var/lib/humno-flatpak";
 
-static const char STAND_IN_LIST[] = ".imprint-stand-ins";
-static const char PARKED_SUFFIX[] = ".imprint-offline";
+static const char STAND_IN_LIST[] = ".humno-stand-ins";
+static const char PARKED_SUFFIX[] = ".humno-offline";
 
 /**
  * @implNote A network link without internet stalls every pacman call for hours on mirror DNS lookups; a missing file://
  * server rather than none, since a repository without any server aborts the whole sync, the stick's included.
  */
-static const char PARKED_MIRRORLIST[] = "Server = file:///var/lib/imprint-no-mirror/$repo/os/$arch\n";
+static const char PARKED_MIRRORLIST[] = "Server = file:///var/lib/humno-no-mirror/$repo/os/$arch\n";
 
 static char *found_path(const char *stick_root, const char *folder, const char *inside, bool want_directory) {
     char *base = path_join(stick_root, folder);
@@ -32,7 +32,7 @@ static char *found_path(const char *stick_root, const char *folder, const char *
 }
 
 static char *first_found(const char *stick_root, const char *inside, bool want_directory) {
-    char *found = found_path(stick_root, "imprint", inside, want_directory);
+    char *found = found_path(stick_root, "humno", inside, want_directory);
     return found != NULL ? found : found_path(stick_root, "ventoy-deploy", inside, want_directory);
 }
 
@@ -132,7 +132,7 @@ static bool edit_file(const char *path, char *(*transform)(const char *text, con
 }
 
 static char *bind_point(const char *target_root, const char *name) {
-    return text_format("%s/var/lib/imprint-%s", target_root, name);
+    return text_format("%s/var/lib/humno-%s", target_root, name);
 }
 
 static bool bind_mount(command_runner *runner, const char *source, const char *target_root, const char *name,
@@ -154,7 +154,7 @@ static bool attach_repository(command_runner *runner, const char *name, const ch
         return false;
     }
     char *conf = text_format("%s/etc/pacman.conf", target_root);
-    char *section = text_format("[%s]\n%sServer = file:///var/lib/imprint-%s\n\n", name, signature_level, name);
+    char *section = text_format("[%s]\n%sServer = file:///var/lib/humno-%s\n\n", name, signature_level, name);
     bool added = edit_file(conf, pacman_conf_insert_before_core, section, errors);
     free(section);
     free(conf);

@@ -1,5 +1,5 @@
-#ifndef IMPRINT_LAYOUT_H
-#define IMPRINT_LAYOUT_H
+#ifndef HUMNO_LAYOUT_H
+#define HUMNO_LAYOUT_H
 
 #include "command_runner.h"
 #include "install_options.h"

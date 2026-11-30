@@ -323,7 +323,7 @@ static bool read_format(const document_node *root, error_list *errors) {
         return false;
     }
     if (format != RESOLVED_SETUP_FORMAT) {
-        document_error(errors, root, "format %lld is not %d: the manager and the engine come from different imprint versions",
+        document_error(errors, root, "format %lld is not %d: the manager and the engine come from different humno versions",
                        format, RESOLVED_SETUP_FORMAT);
         return false;
     }
