@@ -1,5 +1,5 @@
-#ifndef IMPRINT_SETUP_H
-#define IMPRINT_SETUP_H
+#ifndef HUMNO_SETUP_H
+#define HUMNO_SETUP_H
 
 #include "document.h"
 

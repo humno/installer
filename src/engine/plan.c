@@ -9,7 +9,7 @@ static void print_step(FILE *output, int number, const char *label, const string
 }
 
 void plan_print(const resolved_setup *resolved, FILE *output) {
-    fprintf(output, "imprint-engine plan for setup '%s'\n", resolved->name);
+    fprintf(output, "humno-engine plan for setup '%s'\n", resolved->name);
     fprintf(output, "distro: %s, packages through %s\n", resolved->distro, resolved->package_manager);
     fprintf(output, "bootloader: %s\n", resolved->bootloader);
     char *window_managers = string_list_join(&resolved->window_managers, ", ");

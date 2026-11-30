@@ -11,7 +11,7 @@
 enum { PACSTRAP_MIRROR_ATTEMPTS = 3 };
 
 static const char LIVE_PACMAN_CONF[] = "/etc/pacman.conf";
-static const char PASSWORD_FILE[] = "/root/.imprint-password";
+static const char PASSWORD_FILE[] = "/root/.humno-password";
 
 char *target_path(const char *target_root, const char *inside) {
     return text_format("%s%s", target_root, inside);

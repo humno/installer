@@ -1,5 +1,5 @@
-#ifndef IMPRINT_STORAGE_CHOICE_H
-#define IMPRINT_STORAGE_CHOICE_H
+#ifndef HUMNO_STORAGE_CHOICE_H
+#define HUMNO_STORAGE_CHOICE_H
 
 #include "document.h"
 

@@ -3,9 +3,9 @@
 
 #include <stdlib.h>
 
-#define DATA IMPRINT_TEST_FIXTURES "/data"
-#define BROKEN IMPRINT_TEST_FIXTURES "/broken/data"
-#define CHAIN IMPRINT_TEST_FIXTURES "/chain/data"
+#define DATA HUMNO_TEST_FIXTURES "/data"
+#define BROKEN HUMNO_TEST_FIXTURES "/broken/data"
+#define CHAIN HUMNO_TEST_FIXTURES "/chain/data"
 
 static char *joined_list(const document_node *array) {
     string_list values;
@@ -57,7 +57,7 @@ UTEST(setup, list_without_a_checked_out_data_repo_says_how_to_fix_it) {
     string_list_init(&names);
     error_list errors;
     error_list_init(&errors);
-    ASSERT_FALSE(setup_list(IMPRINT_TEST_FIXTURES "/empty-root/data", &names, &errors));
+    ASSERT_FALSE(setup_list(HUMNO_TEST_FIXTURES "/empty-root/data", &names, &errors));
     ASSERT_TRUE(error_list_mentions(&errors, "git submodule update --init"));
     string_list_free(&names);
     error_list_free(&errors);

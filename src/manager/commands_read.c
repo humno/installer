@@ -21,7 +21,7 @@ int command_finish(cli_context *context, error_list *errors, int exit_code) {
 
 static int refuse_workspace(workspace *opened, error_list *errors, cli_context *context) {
     workspace_close(opened);
-    return command_finish(context, errors, IMPRINT_EXIT_ENVIRONMENT);
+    return command_finish(context, errors, HUMNO_EXIT_ENVIRONMENT);
 }
 
 int command_setups(const char *root, cli_context *context) {
@@ -39,7 +39,7 @@ int command_setups(const char *root, cli_context *context) {
     }
     string_list_free(&names);
     workspace_close(&opened);
-    return command_finish(context, &errors, valid ? IMPRINT_EXIT_OK : IMPRINT_EXIT_INVALID);
+    return command_finish(context, &errors, valid ? HUMNO_EXIT_OK : HUMNO_EXIT_INVALID);
 }
 
 static void print_list(FILE *output, const char *label, const string_list *values) {
@@ -119,8 +119,8 @@ static void print_resolved(const setup *loaded, const resolved_setup *resolved, 
 
 int command_setup_show(const char *root, const char *name, bool as_json, cli_context *context) {
     if (!setup_name_is_valid(name)) {
-        fprintf(context->error_output, "imprint: '%s' is not a setup name: %s\n", name, SETUP_NAME_RULE);
-        return IMPRINT_EXIT_USAGE;
+        fprintf(context->error_output, "humno: '%s' is not a setup name: %s\n", name, SETUP_NAME_RULE);
+        return HUMNO_EXIT_USAGE;
     }
     error_list errors;
     error_list_init(&errors);
@@ -133,12 +133,12 @@ int command_setup_show(const char *root, const char *name, bool as_json, cli_con
     resolved_setup resolved;
     memset(&loaded, 0, sizeof loaded);
     resolved_setup_init(&resolved);
-    int exit_code = IMPRINT_EXIT_INVALID;
+    int exit_code = HUMNO_EXIT_INVALID;
     bool catalog_valid = catalog_load(opened.catalog_directory, opened.data_directory, &available, &errors);
     if (catalog_valid && setup_load(opened.data_directory, name, &loaded, &errors) &&
         setup_resolve(&loaded, &available, &resolved, &errors)) {
         print_resolved(&loaded, &resolved, as_json, context);
-        exit_code = IMPRINT_EXIT_OK;
+        exit_code = HUMNO_EXIT_OK;
     }
     error_list_print(&errors, context->error_output);
     if (catalog_valid && !setup_file_exists(opened.data_directory, name)) {
@@ -195,5 +195,5 @@ int command_validate(const char *root, cli_context *context) {
     string_list_free(&names);
     catalog_free(&available);
     workspace_close(&opened);
-    return valid ? IMPRINT_EXIT_OK : IMPRINT_EXIT_INVALID;
+    return valid ? HUMNO_EXIT_OK : HUMNO_EXIT_INVALID;
 }

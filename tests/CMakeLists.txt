@@ -1,4 +1,4 @@
-set(IMPRINT_TEST_SOURCES
+set(HUMNO_TEST_SOURCES
     main.c
     test_text.c
     test_error.c
@@ -26,26 +26,26 @@ set(IMPRINT_TEST_SOURCES
     test_storage_choice.c
 )
 
-add_executable(imprint-tests ${IMPRINT_TEST_SOURCES})
-target_link_libraries(imprint-tests PRIVATE imprint_engine imprint_manager imprint_ui imprint_core imprint_utest imprint_warnings)
+add_executable(humno-tests ${HUMNO_TEST_SOURCES})
+target_link_libraries(humno-tests PRIVATE humno_engine humno_manager humno_ui humno_core humno_utest humno_warnings)
 # Under wine a path starting with / resolves on drive Z:, which wine maps to the Linux root.
-target_compile_definitions(imprint-tests PRIVATE IMPRINT_TEST_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/fixtures"
-    IMPRINT_TEST_WORK="${CMAKE_CURRENT_BINARY_DIR}/work")
+target_compile_definitions(humno-tests PRIVATE HUMNO_TEST_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/fixtures"
+    HUMNO_TEST_WORK="${CMAKE_CURRENT_BINARY_DIR}/work")
 add_executable(argument_echo argument_echo.c)
-target_link_libraries(argument_echo PRIVATE imprint_warnings)
-add_dependencies(imprint-tests argument_echo)
-target_compile_definitions(imprint-tests PRIVATE IMPRINT_TEST_ARGUMENT_ECHO="$<TARGET_FILE:argument_echo>")
-add_test(NAME unit COMMAND imprint-tests)
+target_link_libraries(argument_echo PRIVATE humno_warnings)
+add_dependencies(humno-tests argument_echo)
+target_compile_definitions(humno-tests PRIVATE HUMNO_TEST_ARGUMENT_ECHO="$<TARGET_FILE:argument_echo>")
+add_test(NAME unit COMMAND humno-tests)
 
-add_test(NAME manager_version COMMAND imprint --version)
-set_tests_properties(manager_version PROPERTIES PASS_REGULAR_EXPRESSION "^imprint ${PROJECT_VERSION}")
-add_test(NAME engine_version COMMAND imprint-engine --version)
-set_tests_properties(engine_version PROPERTIES PASS_REGULAR_EXPRESSION "^imprint-engine ${PROJECT_VERSION}")
+add_test(NAME manager_version COMMAND humno --version)
+set_tests_properties(manager_version PROPERTIES PASS_REGULAR_EXPRESSION "^humno ${PROJECT_VERSION}")
+add_test(NAME engine_version COMMAND humno-engine --version)
+set_tests_properties(engine_version PROPERTIES PASS_REGULAR_EXPRESSION "^humno-engine ${PROJECT_VERSION}")
 
 add_test(NAME plan_round_trip
     COMMAND ${CMAKE_COMMAND}
-        -DMANAGER=$<TARGET_FILE:imprint>
-        -DENGINE=$<TARGET_FILE:imprint-engine>
+        -DMANAGER=$<TARGET_FILE:humno>
+        -DENGINE=$<TARGET_FILE:humno-engine>
         "-DEMULATOR=${CMAKE_CROSSCOMPILING_EMULATOR}"
         -DFIXTURES=${CMAKE_CURRENT_SOURCE_DIR}/fixtures
         -DWORK=${CMAKE_CURRENT_BINARY_DIR}
@@ -53,10 +53,10 @@ add_test(NAME plan_round_trip
 
 if(NOT WIN32)
     add_test(NAME stick_install
-        COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/integration/stick-install.sh $<TARGET_FILE:imprint>
+        COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/integration/stick-install.sh $<TARGET_FILE:humno>
             ${CMAKE_CURRENT_SOURCE_DIR}/fixtures ${CMAKE_CURRENT_BINARY_DIR}/stick-install)
 endif()
 
-add_executable(imprint-parity-tests parity/test_parity.c)
-target_link_libraries(imprint-parity-tests PRIVATE imprint_core imprint_warnings)
-add_test(NAME parity COMMAND imprint-parity-tests ${CMAKE_CURRENT_SOURCE_DIR}/parity/root ${CMAKE_CURRENT_SOURCE_DIR}/parity)
+add_executable(humno-parity-tests parity/test_parity.c)
+target_link_libraries(humno-parity-tests PRIVATE humno_core humno_warnings)
+add_test(NAME parity COMMAND humno-parity-tests ${CMAKE_CURRENT_SOURCE_DIR}/parity/root ${CMAKE_CURRENT_SOURCE_DIR}/parity)

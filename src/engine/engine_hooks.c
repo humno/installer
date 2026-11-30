@@ -23,8 +23,8 @@ typedef struct loaded_hooks {
 } loaded_hooks;
 
 static int usage(FILE *error_output, const char *problem, const char *word) {
-    fprintf(error_output, "imprint-engine: %s '%s'\n\n%s", problem, word, ENGINE_USAGE);
-    return IMPRINT_EXIT_USAGE;
+    fprintf(error_output, "humno-engine: %s '%s'\n\n%s", problem, word, ENGINE_USAGE);
+    return HUMNO_EXIT_USAGE;
 }
 
 static bool absolute_or_null(const char *path, char **absolute, error_list *errors) {
@@ -68,7 +68,7 @@ static int finish(FILE *error_output, error_list *errors, int exit_code) {
 }
 
 static int status_to_exit_code(int status) {
-    return status < 0 ? IMPRINT_EXIT_ENVIRONMENT : status;
+    return status < 0 ? HUMNO_EXIT_ENVIRONMENT : status;
 }
 
 static int run_stage(const char *stage_name, const char *setup_file, const named_option *options, FILE *output,
@@ -83,9 +83,9 @@ static int run_stage(const char *stage_name, const char *setup_file, const named
     loaded_hooks loaded;
     if (!resolve_paths(setup_file, options[0].value, options[1].value, &paths, &errors)) {
         free_paths(&paths);
-        return finish(error_output, &errors, IMPRINT_EXIT_ENVIRONMENT);
+        return finish(error_output, &errors, HUMNO_EXIT_ENVIRONMENT);
     }
-    int exit_code = IMPRINT_EXIT_INVALID;
+    int exit_code = HUMNO_EXIT_INVALID;
     if (load_hooks(paths.setup_file, &loaded, &errors)) {
         hook_environment environment = { .setup_name = loaded.resolved.name, .setup_file = paths.setup_file,
                                          .data_directory = paths.data_directory,
@@ -104,17 +104,17 @@ static int install_firstboot(const char *setup_file, const named_option *options
     loaded_hooks loaded;
     if (!resolve_paths(setup_file, options[0].value, options[1].value, &paths, &errors)) {
         free_paths(&paths);
-        return finish(error_output, &errors, IMPRINT_EXIT_ENVIRONMENT);
+        return finish(error_output, &errors, HUMNO_EXIT_ENVIRONMENT);
     }
-    int exit_code = IMPRINT_EXIT_INVALID;
+    int exit_code = HUMNO_EXIT_INVALID;
     if (load_hooks(paths.setup_file, &loaded, &errors)) {
         firstboot_request request = { .target_root = options[2].value, .setup_name = loaded.resolved.name,
                                       .setup_json = loaded.setup_json, .hooks = &loaded.hooks,
                                       .data_directory = paths.data_directory,
                                       .personal_directory = paths.personal_directory };
         bool installed = false;
-        exit_code = firstboot_install(&request, &installed, &errors) ? IMPRINT_EXIT_OK : IMPRINT_EXIT_ENVIRONMENT;
-        firstboot_report(loaded.resolved.name, options[2].value, installed, exit_code == IMPRINT_EXIT_OK, output);
+        exit_code = firstboot_install(&request, &installed, &errors) ? HUMNO_EXIT_OK : HUMNO_EXIT_ENVIRONMENT;
+        firstboot_report(loaded.resolved.name, options[2].value, installed, exit_code == HUMNO_EXIT_OK, output);
     }
     free_hooks(&loaded);
     free_paths(&paths);

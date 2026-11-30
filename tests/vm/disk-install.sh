@@ -1,5 +1,5 @@
 #!/bin/bash
-# Installs a setup with imprint-engine in QEMU, offline, onto a 1 TB system disk and a 2 TB data disk, then logs in through the display manager and checks the result.
+# Installs a setup with humno-engine in QEMU, offline, onto a 1 TB system disk and a 2 TB data disk, then logs in through the display manager and checks the result.
 # Run as root on a Linux host with KVM (WSL works). Only the image files named below are ever opened.
 set -euo pipefail
 
@@ -9,11 +9,11 @@ usage: disk-install.sh ISO STICK BUNDLE WORK
   ISO     an Arch live ISO (archiso); its kernel boots the VM
   STICK   a stick image carrying the offline repositories (a Ventoy stick in ventoy-deploy's layout); used through a
           qcow2 overlay and never written
-  BUNDLE  the directory `imprint bundle <setup> BUNDLE --engine <static imprint-engine>` wrote
+  BUNDLE  the directory `humno bundle <setup> BUNDLE --engine <static humno-engine>` wrote
   WORK    a directory for the disks, logs and the result
-environment: IMPRINT_VM_PASSWORD (default imprint4test), IMPRINT_VM_MEMORY_MB (default 6144),
-             IMPRINT_VM_INSTALL_TIMEOUT (seconds, default 14400),
-             IMPRINT_VM_REUSE_INSTALL=1 (skip the install, log in and verify the disks already in WORK)
+environment: HUMNO_VM_PASSWORD (default humno4test), HUMNO_VM_MEMORY_MB (default 6144),
+             HUMNO_VM_INSTALL_TIMEOUT (seconds, default 14400),
+             HUMNO_VM_REUSE_INSTALL=1 (skip the install, log in and verify the disks already in WORK)
 TEXT
     exit 2
 }
@@ -24,9 +24,9 @@ stick=$(realpath "$2")
 bundle=$(realpath "$3")
 work=$(realpath -m "$4")
 here=$(cd "$(dirname "$0")" && pwd)
-password=${IMPRINT_VM_PASSWORD:-imprint4test}
-memory=${IMPRINT_VM_MEMORY_MB:-6144}
-install_timeout=${IMPRINT_VM_INSTALL_TIMEOUT:-14400}
+password=${HUMNO_VM_PASSWORD:-humno4test}
+memory=${HUMNO_VM_MEMORY_MB:-6144}
+install_timeout=${HUMNO_VM_INSTALL_TIMEOUT:-14400}
 ovmf_code=/usr/share/OVMF/OVMF_CODE_4M.fd
 ovmf_variables=/usr/share/OVMF/OVMF_VARS_4M.fd
 
@@ -76,7 +76,7 @@ make_test_disk() {
     echo "$name" > "$work/testdisk/setup-name"
     write_expected_packages "$name"
     sed -i 's/\r$//' "$work/testdisk/"*.sh
-    mkfs.ext4 -q -L IMPRINTTEST -d "$work/testdisk" "$work/test.img" 512M
+    mkfs.ext4 -q -L HUMNOTEST -d "$work/testdisk" "$work/test.img" 512M
 }
 
 make_disks() {
@@ -91,15 +91,15 @@ common_devices=()
 set_common_devices() {
     common_devices=(-enable-kvm -machine q35 -cpu host -smp 4 -m "$memory"
         -drive "if=pflash,format=raw,readonly=on,file=$ovmf_code" -drive "if=pflash,format=raw,file=$work/vars.fd"
-        -drive "if=none,id=system,file=$work/system.qcow2,format=qcow2" -device nvme,serial=IMPRINTSYSTEM,drive=system
-        -drive "if=none,id=data,file=$work/data.qcow2,format=qcow2" -device nvme,serial=IMPRINTDATA,drive=data
+        -drive "if=none,id=system,file=$work/system.qcow2,format=qcow2" -device nvme,serial=HUMNOSYSTEM,drive=system
+        -drive "if=none,id=data,file=$work/data.qcow2,format=qcow2" -device nvme,serial=HUMNODATA,drive=data
         -nic user,model=virtio-net-pci,restrict=on -monitor "unix:$work/monitor.sock,server,nowait" -display none -vga std)
 }
 
 run_live() {
     local script=$1 seconds=$2 log=$3
     local append="archisobasedir=arch archisolabel=$iso_label console=ttyS0,115200 \
-systemd.run=\"/usr/bin/mount -m -L IMPRINTTEST /run/t\" systemd.run=\"/usr/bin/bash /run/t/$script\" \
+systemd.run=\"/usr/bin/mount -m -L HUMNOTEST /run/t\" systemd.run=\"/usr/bin/bash /run/t/$script\" \
 systemd.run_success_action=poweroff systemd.run_failure_action=poweroff"
     cp "$ovmf_variables" "$work/vars.fd"
     rm -f "$work/monitor.sock"
@@ -169,13 +169,13 @@ name=$(setup_name)
 say "installing $name from $stick, offline"
 make_test_disk "$name"
 set_common_devices
-if [ "${IMPRINT_VM_REUSE_INSTALL:-0}" = 1 ]; then
+if [ "${HUMNO_VM_REUSE_INSTALL:-0}" = 1 ]; then
     say "reusing the installed disks in $work"
 else
     make_disks
     run_live guest-install.sh "$install_timeout" "$work/install-serial.log"
     read_result install
-    [ "$(cat "$work/install.exit" 2>/dev/null)" = 0 ] || fail "imprint-engine install failed, see $work/install.log"
+    [ "$(cat "$work/install.exit" 2>/dev/null)" = 0 ] || fail "humno-engine install failed, see $work/install.log"
     check_storage_choice
     say "install passed; logging in through the display manager"
 fi

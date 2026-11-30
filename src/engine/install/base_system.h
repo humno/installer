@@ -1,5 +1,5 @@
-#ifndef IMPRINT_BASE_SYSTEM_H
-#define IMPRINT_BASE_SYSTEM_H
+#ifndef HUMNO_BASE_SYSTEM_H
+#define HUMNO_BASE_SYSTEM_H
 
 #include "command_runner.h"
 #include "install_options.h"

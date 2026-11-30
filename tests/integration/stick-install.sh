@@ -27,9 +27,9 @@ stand_in findmnt 'case "$*" in *SOURCE*) echo /dev/loop0 ;; *) echo /srv ;; esac
 stand_in umount ''
 printf '#!/bin/sh\necho "engine $*" >>"%s"\n' "$calls" >"$work/fake-engine"
 
-"$manager" --root "$fixtures" bundle workstation "$work/stick/imprint" --engine "$work/fake-engine" >/dev/null
+"$manager" --root "$fixtures" bundle workstation "$work/stick/humno" --engine "$work/fake-engine" >/dev/null
 
-PATH="$work/bin:$PATH" IMPRINT_STICK_MOUNT="$work/mounted" sh "$work/stick/imprint/install.sh" --disk /dev/nvme0n1 \
+PATH="$work/bin:$PATH" HUMNO_STICK_MOUNT="$work/mounted" sh "$work/stick/humno/install.sh" --disk /dev/nvme0n1 \
     2>"$work/said"
 
 expect() {
@@ -40,13 +40,13 @@ expect() {
     fi
 }
 
-expect "dmsetup create imprint-stick --readonly --table 0 62521344 linear /dev/sdb1 0"
-expect "mount -o ro /dev/mapper/imprint-stick $work/mounted"
+expect "dmsetup create humno-stick --readonly --table 0 62521344 linear /dev/sdb1 0"
+expect "mount -o ro /dev/mapper/humno-stick $work/mounted"
 expect "umount -l /srv"
-expect "engine install $work/mounted/imprint/workstation.json --disk /dev/nvme0n1"
-if [ "$(tail -n 1 "$calls")" != "engine install $work/mounted/imprint/workstation.json --disk /dev/nvme0n1" ]; then
+expect "engine install $work/mounted/humno/workstation.json --disk /dev/nvme0n1"
+if [ "$(tail -n 1 "$calls")" != "engine install $work/mounted/humno/workstation.json --disk /dev/nvme0n1" ]; then
     echo "FAIL: the engine is not the last call" >&2
     exit 1
 fi
-grep -q "read-only through /dev/mapper/imprint-stick" "$work/said" || { echo "FAIL: no stick line" >&2; exit 1; }
+grep -q "read-only through /dev/mapper/humno-stick" "$work/said" || { echo "FAIL: no stick line" >&2; exit 1; }
 echo "stick install: ok"

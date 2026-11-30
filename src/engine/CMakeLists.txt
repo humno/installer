@@ -1,4 +1,4 @@
-add_library(imprint_engine STATIC
+add_library(humno_engine STATIC
     engine.c
     engine_hooks.c
     engine_install.c
@@ -15,8 +15,8 @@ add_library(imprint_engine STATIC
     install/install_review.c
     install/install.c
 )
-target_include_directories(imprint_engine PUBLIC ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/install)
-target_link_libraries(imprint_engine PUBLIC imprint_core imprint_ui PRIVATE imprint_cjson imprint_warnings)
+target_include_directories(humno_engine PUBLIC ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/install)
+target_link_libraries(humno_engine PUBLIC humno_core humno_ui PRIVATE humno_cjson humno_warnings)
 
-add_executable(imprint-engine main.c)
-target_link_libraries(imprint-engine PRIVATE imprint_engine imprint_warnings)
+add_executable(humno-engine main.c)
+target_link_libraries(humno-engine PRIVATE humno_engine humno_warnings)

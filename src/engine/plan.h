@@ -1,5 +1,5 @@
-#ifndef IMPRINT_PLAN_H
-#define IMPRINT_PLAN_H
+#ifndef HUMNO_PLAN_H
+#define HUMNO_PLAN_H
 
 #include "resolve.h"
 

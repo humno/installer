@@ -1,5 +1,5 @@
-#ifndef IMPRINT_CLI_HARNESS_H
-#define IMPRINT_CLI_HARNESS_H
+#ifndef HUMNO_CLI_HARNESS_H
+#define HUMNO_CLI_HARNESS_H
 
 #include "cli.h"
 

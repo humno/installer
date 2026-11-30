@@ -1,5 +1,5 @@
-#ifndef IMPRINT_FIRSTBOOT_H
-#define IMPRINT_FIRSTBOOT_H
+#ifndef HUMNO_FIRSTBOOT_H
+#define HUMNO_FIRSTBOOT_H
 
 #include "hook.h"
 
