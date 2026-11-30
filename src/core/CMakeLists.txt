@@ -11,6 +11,7 @@ add_library(humno_core STATIC
     catalog.c
     catalog_validate.c
     catalog_app_data.c
+    catalog_files.c
     setup_merge.c
     setup.c
     resolve.c

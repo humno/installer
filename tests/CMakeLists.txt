@@ -9,6 +9,7 @@ set(HUMNO_TEST_SOURCES
     test_identifier.c
     test_platform.c
     test_catalog.c
+    test_catalog_files.c
     test_setup_merge.c
     test_setup.c
     test_resolve.c
