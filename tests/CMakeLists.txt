@@ -20,14 +20,14 @@ set(HUMNO_TEST_SOURCES
     test_hook.c
     test_firstboot.c
     test_hook_cli.c
-    fake_runner.c
     test_install_parts.c
     test_install_run.c
     test_storage_choice.c
 )
 
 add_executable(humno-tests ${HUMNO_TEST_SOURCES})
-target_link_libraries(humno-tests PRIVATE humno_engine humno_manager humno_ui humno_core humno_utest humno_warnings)
+target_link_libraries(humno-tests PRIVATE humno_engine humno_manager humno_ui humno_core humno_fake_runner humno_utest
+    humno_warnings)
 # Under wine a path starting with / resolves on drive Z:, which wine maps to the Linux root.
 target_compile_definitions(humno-tests PRIVATE HUMNO_TEST_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/fixtures"
     HUMNO_TEST_WORK="${CMAKE_CURRENT_BINARY_DIR}/work")

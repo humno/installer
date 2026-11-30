@@ -18,6 +18,7 @@ add_library(humno_core STATIC
     file_tree.c
     firstboot.c
     options.c
+    command_runner.c
 )
 if(WIN32)
     target_sources(humno_core PRIVATE platform_windows.c)

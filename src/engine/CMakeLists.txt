@@ -3,7 +3,6 @@ add_library(humno_engine STATIC
     engine_hooks.c
     engine_install.c
     plan.c
-    install/command_runner.c
     install/disks.c
     install/install_options.c
     install/storage_choice.c
