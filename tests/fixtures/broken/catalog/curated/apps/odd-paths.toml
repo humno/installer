@@ -11,3 +11,4 @@ windows = "%APPDATA%x/app"
 [files]
 settings = ["./a", "b//c", "d/../e", "keep/"]
 portable = [".", "*/profiles/"]
+priority = 50

@@ -1,0 +1,12 @@
+id = "bad-carried"
+name = "Bad carried paths"
+
+[install.arch]
+packages = ["app"]
+
+[locations]
+linux = "~/.app"
+
+[files]
+portable = ["save.dat", "worlds/"]
+backup = ["*/db/"]

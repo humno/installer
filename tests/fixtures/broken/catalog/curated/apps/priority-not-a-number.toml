@@ -1,0 +1,12 @@
+id = "priority-not-a-number"
+name = "Priority not a number"
+
+[install.arch]
+packages = ["app"]
+
+[locations]
+linux = "~/.app"
+
+[files]
+portable = ["worlds/"]
+priority = "essential"
