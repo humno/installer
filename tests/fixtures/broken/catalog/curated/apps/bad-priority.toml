@@ -1,0 +1,12 @@
+id = "bad-priority"
+name = "Bad priority"
+
+[install.arch]
+packages = ["app"]
+
+[locations]
+linux = "~/.app"
+
+[files]
+portable = ["worlds/"]
+priority = 101
