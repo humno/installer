@@ -1,4 +1,4 @@
-echo "data: $IMPRINT_DATA"
-echo "personal: $IMPRINT_PERSONAL"
-grep -q '"environment"' "$IMPRINT_SETUP" && echo "setup file holds the resolved setup"
-cat "$IMPRINT_PERSONAL/tailscale.key"
+echo "data: $HUMNO_DATA"
+echo "personal: $HUMNO_PERSONAL"
+grep -q '"environment"' "$HUMNO_SETUP" && echo "setup file holds the resolved setup"
+cat "$HUMNO_PERSONAL/tailscale.key"

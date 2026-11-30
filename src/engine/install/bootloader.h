@@ -1,5 +1,5 @@
-#ifndef IMPRINT_BOOTLOADER_H
-#define IMPRINT_BOOTLOADER_H
+#ifndef HUMNO_BOOTLOADER_H
+#define HUMNO_BOOTLOADER_H
 
 #include "command_runner.h"
 #include "install_options.h"

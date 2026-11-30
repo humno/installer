@@ -1,5 +1,5 @@
-#ifndef IMPRINT_PLATFORM_H
-#define IMPRINT_PLATFORM_H
+#ifndef HUMNO_PLATFORM_H
+#define HUMNO_PLATFORM_H
 
 #include "error.h"
 #include "string_list.h"

@@ -119,13 +119,13 @@ UTEST(json, writer_round_trips_a_toml_document) {
 UTEST(json, load_file_picks_the_parser_by_extension) {
     error_list errors;
     error_list_init(&errors);
-    document_node *toml = document_load_file(IMPRINT_TEST_FIXTURES "/documents/sample.toml", &errors);
-    document_node *json = document_load_file(IMPRINT_TEST_FIXTURES "/documents/sample.json", &errors);
+    document_node *toml = document_load_file(HUMNO_TEST_FIXTURES "/documents/sample.toml", &errors);
+    document_node *json = document_load_file(HUMNO_TEST_FIXTURES "/documents/sample.json", &errors);
     ASSERT_TRUE(toml != NULL && json != NULL);
     ASSERT_TRUE(document_equal(toml, json));
-    ASSERT_TRUE(document_load_file(IMPRINT_TEST_FIXTURES "/documents/sample.txt", &errors) == NULL);
+    ASSERT_TRUE(document_load_file(HUMNO_TEST_FIXTURES "/documents/sample.txt", &errors) == NULL);
     ASSERT_TRUE(error_list_mentions(&errors, "sample.txt: not a .toml or .json file"));
-    ASSERT_TRUE(document_load_file(IMPRINT_TEST_FIXTURES "/documents/missing.toml", &errors) == NULL);
+    ASSERT_TRUE(document_load_file(HUMNO_TEST_FIXTURES "/documents/missing.toml", &errors) == NULL);
     ASSERT_TRUE(error_list_mentions(&errors, "missing.toml: cannot read"));
     document_free(toml);
     document_free(json);

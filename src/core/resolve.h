@@ -1,5 +1,5 @@
-#ifndef IMPRINT_RESOLVE_H
-#define IMPRINT_RESOLVE_H
+#ifndef HUMNO_RESOLVE_H
+#define HUMNO_RESOLVE_H
 
 #include "catalog.h"
 #include "setup.h"

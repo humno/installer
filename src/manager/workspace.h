@@ -1,5 +1,5 @@
-#ifndef IMPRINT_WORKSPACE_H
-#define IMPRINT_WORKSPACE_H
+#ifndef HUMNO_WORKSPACE_H
+#define HUMNO_WORKSPACE_H
 
 #include "error.h"
 

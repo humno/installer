@@ -1,6 +1,6 @@
 """Freezes the inputs of the parity test from a data checkout and a catalog checkout.
 
-imprint is public and imprint-data is private, so only the keys that setup resolution reads are kept.
+humno is public and humno/data is private, so only the keys that setup resolution reads are kept.
 Everything else (users, root, system, console, remote, host_files, app_config, notes, install) is dropped.
 """
 import argparse
@@ -51,8 +51,8 @@ def freeze_catalog(catalog_directory, output_directory):
 
 def main(arguments):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("data_directory", help="a checkout of imprint-data")
-    parser.add_argument("catalog_directory", help="a checkout of imprint-catalog")
+    parser.add_argument("data_directory", help="a checkout of humno/data")
+    parser.add_argument("catalog_directory", help="a checkout of humno/catalog")
     parser.add_argument("output_directory", help="usually tests/parity/root")
     parsed = parser.parse_args(arguments)
     freeze_setups(parsed.data_directory, parsed.output_directory)

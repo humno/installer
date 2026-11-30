@@ -1,0 +1,7 @@
+{
+  "format": 2,
+  "name": "installer",
+  "importName": "installer",
+  "homes": [{ "provider": "github", "account": "humno" }],
+  "description": "Builds Linux setups onto sticks and disks from a catalog and a data repo"
+}

@@ -16,7 +16,7 @@ bool workspace_open(const char *root, workspace *opened, error_list *errors) {
     opened->catalog_directory = path_join(root, "catalog");
     opened->data_directory = path_join(root, "data");
     if (!platform_is_directory(opened->catalog_directory) && !platform_is_directory(opened->data_directory)) {
-        error_push(errors, root, 0, "not an imprint checkout: there is no catalog/ or data/ here; run imprint "
+        error_push(errors, root, 0, "not a humno checkout: there is no catalog/ or data/ here; run humno "
                                     "from the checkout or pass --root");
         return false;
     }

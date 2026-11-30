@@ -66,29 +66,29 @@ static bool resolve_paths(const char *personal, prepared_setup *prepared, error_
     return prepared->data_directory != NULL && (personal == NULL || prepared->personal_directory != NULL);
 }
 
-/** Exit code IMPRINT_EXIT_OK when the setup is ready for its hooks, else the code to return. */
+/** Exit code HUMNO_EXIT_OK when the setup is ready for its hooks, else the code to return. */
 static int prepare(const char *root, const char *name, const char *personal, prepared_setup *prepared,
                    error_list *errors) {
     prepared_init(prepared);
     if (!workspace_open(root, &prepared->opened, errors)) {
-        return IMPRINT_EXIT_ENVIRONMENT;
+        return HUMNO_EXIT_ENVIRONMENT;
     }
     if (!resolve_setup(name, prepared, errors)) {
-        return IMPRINT_EXIT_INVALID;
+        return HUMNO_EXIT_INVALID;
     }
-    return resolve_paths(personal, prepared, errors) ? IMPRINT_EXIT_OK : IMPRINT_EXIT_ENVIRONMENT;
+    return resolve_paths(personal, prepared, errors) ? HUMNO_EXIT_OK : HUMNO_EXIT_ENVIRONMENT;
 }
 
 static int refuse_name(const char *name, cli_context *context) {
-    fprintf(context->error_output, "imprint: '%s' is not a setup name: %s\n", name, SETUP_NAME_RULE);
-    return IMPRINT_EXIT_USAGE;
+    fprintf(context->error_output, "humno: '%s' is not a setup name: %s\n", name, SETUP_NAME_RULE);
+    return HUMNO_EXIT_USAGE;
 }
 
 static int run_with_setup_file(prepared_setup *prepared, hook_stage stage, cli_context *context, error_list *errors) {
     char *setup_file = platform_temporary_path(errors);
     if (setup_file == NULL || !file_write_text(setup_file, prepared->json, errors)) {
         free(setup_file);
-        return IMPRINT_EXIT_ENVIRONMENT;
+        return HUMNO_EXIT_ENVIRONMENT;
     }
     hook_environment environment = { .setup_name = prepared->resolved.name, .setup_file = setup_file,
                                      .data_directory = prepared->data_directory,
@@ -96,15 +96,15 @@ static int run_with_setup_file(prepared_setup *prepared, hook_stage stage, cli_c
     int status = hooks_run_stage(&prepared->hooks, stage, &environment, errors);
     remove(setup_file);
     free(setup_file);
-    return status < 0 ? IMPRINT_EXIT_ENVIRONMENT : status;
+    return status < 0 ? HUMNO_EXIT_ENVIRONMENT : status;
 }
 
 int command_hooks_run(const char *root, const char *stage_name, const char *name, const char *personal,
                       cli_context *context) {
     hook_stage stage = HOOK_STAGE_BUILD;
     if (!hook_stage_parse(stage_name, &stage)) {
-        fprintf(context->error_output, "imprint: unknown hook stage '%s': %s\n", stage_name, HOOK_STAGE_RULE);
-        return IMPRINT_EXIT_USAGE;
+        fprintf(context->error_output, "humno: unknown hook stage '%s': %s\n", stage_name, HOOK_STAGE_RULE);
+        return HUMNO_EXIT_USAGE;
     }
     if (!setup_name_is_valid(name)) {
         return refuse_name(name, context);
@@ -113,7 +113,7 @@ int command_hooks_run(const char *root, const char *stage_name, const char *name
     error_list_init(&errors);
     prepared_setup prepared;
     int exit_code = prepare(root, name, personal, &prepared, &errors);
-    if (exit_code == IMPRINT_EXIT_OK) {
+    if (exit_code == HUMNO_EXIT_OK) {
         exit_code = run_with_setup_file(&prepared, stage, context, &errors);
     }
     prepared_free(&prepared);
@@ -129,7 +129,7 @@ int command_hooks_install_firstboot(const char *root, const char *name, const ch
     error_list_init(&errors);
     prepared_setup prepared;
     int exit_code = prepare(root, name, personal, &prepared, &errors);
-    if (exit_code == IMPRINT_EXIT_OK) {
+    if (exit_code == HUMNO_EXIT_OK) {
         firstboot_request request = { .target_root = target, .setup_name = prepared.resolved.name,
                                       .setup_json = prepared.json, .hooks = &prepared.hooks,
                                       .data_directory = prepared.data_directory,
@@ -137,7 +137,7 @@ int command_hooks_install_firstboot(const char *root, const char *name, const ch
         bool installed = false;
         bool succeeded = firstboot_install(&request, &installed, &errors);
         firstboot_report(prepared.resolved.name, target, installed, succeeded, context->output);
-        exit_code = succeeded ? IMPRINT_EXIT_OK : IMPRINT_EXIT_ENVIRONMENT;
+        exit_code = succeeded ? HUMNO_EXIT_OK : HUMNO_EXIT_ENVIRONMENT;
     }
     prepared_free(&prepared);
     return command_finish(context, &errors, exit_code);
@@ -148,7 +148,7 @@ static bool write_bundle(const prepared_setup *prepared, const char *directory, 
     char *setup_name = text_format("%s.json", prepared->resolved.name);
     char *setup_file = path_join(directory, setup_name);
     char *data_copy = path_join(directory, "data");
-    char *engine_copy = path_join(directory, "imprint-engine");
+    char *engine_copy = path_join(directory, "humno-engine");
     char *installer = path_join(directory, STICK_INSTALLER_NAME);
     char *installer_text = stick_installer_text(prepared->resolved.name);
     bool written = directory_make_all(directory, errors) && file_write_text(setup_file, prepared->json, errors) &&
@@ -174,12 +174,12 @@ int command_bundle(const char *root, const char *name, const char *directory, co
     error_list_init(&errors);
     prepared_setup prepared;
     int exit_code = prepare(root, name, NULL, &prepared, &errors);
-    if (exit_code == IMPRINT_EXIT_OK) {
-        exit_code = write_bundle(&prepared, directory, engine, &errors) ? IMPRINT_EXIT_OK : IMPRINT_EXIT_ENVIRONMENT;
+    if (exit_code == HUMNO_EXIT_OK) {
+        exit_code = write_bundle(&prepared, directory, engine, &errors) ? HUMNO_EXIT_OK : HUMNO_EXIT_ENVIRONMENT;
     }
-    if (exit_code == IMPRINT_EXIT_OK) {
-        fprintf(context->output, "wrote %s/%s.json, %s/data, %s%s: copy %s to <stick>/imprint/\n", directory, name,
-                directory, STICK_INSTALLER_NAME, engine == NULL ? "" : " and imprint-engine", directory);
+    if (exit_code == HUMNO_EXIT_OK) {
+        fprintf(context->output, "wrote %s/%s.json, %s/data, %s%s: copy %s to <stick>/humno/\n", directory, name,
+                directory, STICK_INSTALLER_NAME, engine == NULL ? "" : " and humno-engine", directory);
     }
     prepared_free(&prepared);
     return command_finish(context, &errors, exit_code);

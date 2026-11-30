@@ -23,7 +23,7 @@ void error_push_arguments(error_list *errors, const char *file, int line, const 
         errors->capacity = errors->capacity == 0 ? 4 : errors->capacity * 2;
         errors->items = memory_reallocate(errors->items, errors->capacity * sizeof *errors->items);
     }
-    imprint_error *error = &errors->items[errors->count++];
+    humno_error *error = &errors->items[errors->count++];
     error->file = file == NULL ? NULL : text_duplicate(file);
     error->line = line;
     error->message = text_format_arguments(format, arguments);
@@ -36,7 +36,7 @@ void error_push(error_list *errors, const char *file, int line, const char *form
     va_end(arguments);
 }
 
-char *error_format(const imprint_error *error) {
+char *error_format(const humno_error *error) {
     if (error->file == NULL) {
         return text_duplicate(error->message);
     }

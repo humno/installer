@@ -89,7 +89,7 @@ static document_node *convert_datum(toml_datum_t datum, const char *file, const 
     case TOML_TABLE:
         return convert_table(datum, file, path, errors);
     default:
-        error_push(errors, file, datum.lineno, "%s: dates and times are not supported in imprint files", path);
+        error_push(errors, file, datum.lineno, "%s: dates and times are not supported in humno files", path);
         return NULL;
     }
 }

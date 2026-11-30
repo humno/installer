@@ -1,5 +1,5 @@
-#ifndef IMPRINT_SETUP_MERGE_H
-#define IMPRINT_SETUP_MERGE_H
+#ifndef HUMNO_SETUP_MERGE_H
+#define HUMNO_SETUP_MERGE_H
 
 #include "document.h"
 
