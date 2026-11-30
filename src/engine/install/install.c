@@ -268,23 +268,23 @@ static int finish(install_session *session, error_list *errors) {
     if (session->problems.count > 0) {
         runner_say(runner, "install complete with %zu problem(s) listed above: remove the stick and reboot",
                    session->problems.count);
-        return IMPRINT_EXIT_INVALID;
+        return HUMNO_EXIT_INVALID;
     }
     runner_say(runner, "install complete: remove the stick and reboot");
-    return IMPRINT_EXIT_OK;
+    return HUMNO_EXIT_OK;
 }
 
 static int write_disk(install_session *session, error_list *errors) {
     print_plan(session);
     if (!prepare_disk(session, errors)) {
         runner_say(session->request->runner, "the install stopped: the disk does not boot yet; boot the stick again");
-        return IMPRINT_EXIT_ENVIRONMENT;
+        return HUMNO_EXIT_ENVIRONMENT;
     }
     give_data_partition_to_user(session, errors);
     give_storage_folder_to_user(session, errors);
     install_software(session, errors);
     if (!bootloader_install(session->request->runner, &session->options, session->request->target_root, errors)) {
-        return IMPRINT_EXIT_ENVIRONMENT;
+        return HUMNO_EXIT_ENVIRONMENT;
     }
     install_firstboot_hooks(session, errors);
     return finish(session, errors);
@@ -293,14 +293,14 @@ static int write_disk(install_session *session, error_list *errors) {
 int install_run(const install_request *request, error_list *errors) {
     install_session session;
     session_init(&session, request);
-    int exit_code = IMPRINT_EXIT_INVALID;
+    int exit_code = HUMNO_EXIT_INVALID;
     if (load_setup(&session, errors)) {
         find_stick(&session, errors);
-        exit_code = IMPRINT_EXIT_ENVIRONMENT;
+        exit_code = HUMNO_EXIT_ENVIRONMENT;
         if (disks_read(request->runner, &session.disks, errors)) {
             choose_default_disks(&session);
             session.options.storage.tailscale_key_on_stick = storage_tailscale_key_present(session.stick.personal);
-            exit_code = IMPRINT_EXIT_USAGE;
+            exit_code = HUMNO_EXIT_USAGE;
             if (!install_review(request->screen, &session.options, &session.disks, session.stick_disk)) {
                 error_push(errors, NULL, 0, "the install was cancelled: nothing was changed");
             } else if (confirm_target(&session, errors)) {

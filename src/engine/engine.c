@@ -11,18 +11,18 @@
 #include <string.h>
 
 const char ENGINE_USAGE[] =
-    "usage: imprint-engine plan <resolved-setup.json>\n"
-    "       imprint-engine hooks run <stage> <resolved-setup.json> --data DIR [--personal DIR]\n"
-    "       imprint-engine hooks install-firstboot <resolved-setup.json> --data DIR --target DIR [--personal DIR]\n"
-    "       imprint-engine install <resolved-setup.json> [--data DIR] [--stick DIR] [--personal DIR] [--disk DEVICE]\n"
+    "usage: humno-engine plan <resolved-setup.json>\n"
+    "       humno-engine hooks run <stage> <resolved-setup.json> --data DIR [--personal DIR]\n"
+    "       humno-engine hooks install-firstboot <resolved-setup.json> --data DIR --target DIR [--personal DIR]\n"
+    "       humno-engine install <resolved-setup.json> [--data DIR] [--stick DIR] [--personal DIR] [--disk DEVICE]\n"
     "                      [--data-disk DEVICE] [--target DIR] [--answers FILE]\n"
-    "       imprint-engine --version\n"
+    "       humno-engine --version\n"
     "\n"
     "A stage is one of build, install, firstboot, session. DIR after --data is the data repo the hook scripts\n"
     "live in; after --target, the root of the installed system.\n"
     "install erases a disk and installs the setup onto it from a booted live stick. By default the setup file sits\n"
-    "in <stick>/imprint/, the data repo beside it in data/, and the stick's offline repositories and personal/ are\n"
-    "found in <stick>/imprint/ or <stick>/ventoy-deploy/. --answers FILE answers the review screen, one per line.\n";
+    "in <stick>/humno/, the data repo beside it in data/, and the stick's offline repositories and personal/ are\n"
+    "found in <stick>/humno/ or <stick>/ventoy-deploy/. --answers FILE answers the review screen, one per line.\n";
 
 static int plan_file(const char *path, FILE *output, FILE *error_output) {
     error_list errors;
@@ -31,7 +31,7 @@ static int plan_file(const char *path, FILE *output, FILE *error_output) {
     if (!file_read_all(path, &text, &errors)) {
         error_list_print(&errors, error_output);
         error_list_free(&errors);
-        return IMPRINT_EXIT_ENVIRONMENT;
+        return HUMNO_EXIT_ENVIRONMENT;
     }
     resolved_setup resolved;
     bool valid = resolved_setup_from_json(text, path, &resolved, &errors);
@@ -42,13 +42,13 @@ static int plan_file(const char *path, FILE *output, FILE *error_output) {
     error_list_print(&errors, error_output);
     error_list_free(&errors);
     resolved_setup_free(&resolved);
-    return valid ? IMPRINT_EXIT_OK : IMPRINT_EXIT_INVALID;
+    return valid ? HUMNO_EXIT_OK : HUMNO_EXIT_INVALID;
 }
 
 int engine_run(int argument_count, const char *const *arguments, FILE *output, FILE *error_output) {
     if (argument_count == 2 && strcmp(arguments[1], "--version") == 0) {
-        fprintf(output, "imprint-engine %s\n", IMPRINT_VERSION);
-        return IMPRINT_EXIT_OK;
+        fprintf(output, "humno-engine %s\n", HUMNO_VERSION);
+        return HUMNO_EXIT_OK;
     }
     if (argument_count >= 2 && strcmp(arguments[1], "install") == 0) {
         return engine_install_run(argument_count, arguments, output, error_output);
@@ -58,7 +58,7 @@ int engine_run(int argument_count, const char *const *arguments, FILE *output, F
     }
     if (argument_count != 3 || strcmp(arguments[1], "plan") != 0) {
         fputs(ENGINE_USAGE, error_output);
-        return IMPRINT_EXIT_USAGE;
+        return HUMNO_EXIT_USAGE;
     }
     return plan_file(arguments[2], output, error_output);
 }

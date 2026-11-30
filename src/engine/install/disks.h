@@ -1,5 +1,5 @@
-#ifndef IMPRINT_DISKS_H
-#define IMPRINT_DISKS_H
+#ifndef HUMNO_DISKS_H
+#define HUMNO_DISKS_H
 
 #include "command_runner.h"
 #include "string_list.h"

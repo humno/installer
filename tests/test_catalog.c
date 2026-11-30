@@ -16,8 +16,8 @@
 #define REMOVE_DIRECTORY(path) rmdir(path)
 #endif
 
-#define CATALOG IMPRINT_TEST_FIXTURES "/catalog"
-#define DATA IMPRINT_TEST_FIXTURES "/data"
+#define CATALOG HUMNO_TEST_FIXTURES "/catalog"
+#define DATA HUMNO_TEST_FIXTURES "/data"
 
 UTEST(catalog, loads_every_kind_and_the_overlay) {
     catalog loaded;
@@ -77,7 +77,7 @@ UTEST(catalog, every_broken_entry_is_reported) {
     catalog loaded;
     error_list errors;
     error_list_init(&errors);
-    ASSERT_FALSE(catalog_load(IMPRINT_TEST_FIXTURES "/broken/catalog", NULL, &loaded, &errors));
+    ASSERT_FALSE(catalog_load(HUMNO_TEST_FIXTURES "/broken/catalog", NULL, &loaded, &errors));
     ASSERT_TRUE(error_list_mentions(&errors, "the file is named 'wrong-name' but its id is 'other-name'"));
     ASSERT_TRUE(error_list_mentions(&errors, "no-install.json: missing required key 'install'"));
     ASSERT_TRUE(error_list_mentions(&errors, "install.arch.pakages: unknown key"));
@@ -93,7 +93,7 @@ UTEST(catalog, a_partial_overlay_says_it_replaces_the_whole_entry) {
     catalog loaded;
     error_list errors;
     error_list_init(&errors);
-    ASSERT_FALSE(catalog_load(CATALOG, IMPRINT_TEST_FIXTURES "/broken/data", &loaded, &errors));
+    ASSERT_FALSE(catalog_load(CATALOG, HUMNO_TEST_FIXTURES "/broken/data", &loaded, &errors));
     ASSERT_TRUE(error_list_mentions(&errors, "replaces the catalog's 'git' as a whole"));
     catalog_free(&loaded);
     error_list_free(&errors);
@@ -103,7 +103,7 @@ UTEST(catalog, a_catalog_that_is_not_checked_out_says_how_to_fix_it) {
     catalog loaded;
     error_list errors;
     error_list_init(&errors);
-    ASSERT_FALSE(catalog_load(IMPRINT_TEST_FIXTURES "/empty-root/catalog", NULL, &loaded, &errors));
+    ASSERT_FALSE(catalog_load(HUMNO_TEST_FIXTURES "/empty-root/catalog", NULL, &loaded, &errors));
     ASSERT_TRUE(error_list_mentions(&errors, "git submodule update --init"));
     ASSERT_FALSE(error_list_mentions(&errors, "no entries"));
     catalog_free(&loaded);
@@ -111,7 +111,7 @@ UTEST(catalog, a_catalog_that_is_not_checked_out_says_how_to_fix_it) {
 }
 
 UTEST(catalog, a_really_empty_catalog_folder_says_how_to_fix_it) {
-    const char *empty_directory = "imprint-test-empty-catalog";
+    const char *empty_directory = "humno-test-empty-catalog";
     REMOVE_DIRECTORY(empty_directory);
     ASSERT_EQ(0, MAKE_DIRECTORY(empty_directory));
     catalog loaded;

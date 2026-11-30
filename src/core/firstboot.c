@@ -7,15 +7,15 @@
 #include <stdlib.h>
 #include <string.h>
 
-const char FIRSTBOOT_UNIT_NAME[] = "imprint-firstboot.service";
-const char FIRSTBOOT_BUNDLE_DIRECTORY[] = "/var/lib/imprint/firstboot";
+const char FIRSTBOOT_UNIT_NAME[] = "humno-firstboot.service";
+const char FIRSTBOOT_BUNDLE_DIRECTORY[] = "/var/lib/humno/firstboot";
 
 static const char UNIT_DIRECTORY[] = "etc/systemd/system";
 static const char WANTS_DIRECTORY[] = "etc/systemd/system/multi-user.target.wants";
 
 static const char UNIT_TEMPLATE[] =
     "[Unit]\n"
-    "Description=imprint firstboot hooks of the setup %s\n"
+    "Description=humno firstboot hooks of the setup %s\n"
     "Wants=network-online.target\n"
     "After=network-online.target\n"
     "ConditionPathExists=%s/run.sh\n"
@@ -32,26 +32,26 @@ static const char UNIT_TEMPLATE[] =
 
 static const char RUNNER_HEAD_TEMPLATE[] =
     "#!/bin/sh\n"
-    "# Written by imprint for the setup '%s': runs its firstboot hooks once, and all of them again on the next boot "
+    "# Written by humno for the setup '%s': runs its firstboot hooks once, and all of them again on the next boot "
     "after a failure.\n"
     "set -u\n"
     "bundle=%s\n"
-    "log=/var/log/imprint/firstboot.log\n"
+    "log=/var/log/humno/firstboot.log\n"
     "unit=%s\n"
-    "export IMPRINT_SETUP=\"$bundle/setup.json\"\n"
-    "export IMPRINT_PERSONAL=\"$bundle/personal\"\n"
-    "export IMPRINT_DATA=\"$bundle/data\"\n"
-    "export IMPRINT_STAGE=firstboot\n"
-    "mkdir -p /var/log/imprint\n"
+    "export HUMNO_SETUP=\"$bundle/setup.json\"\n"
+    "export HUMNO_PERSONAL=\"$bundle/personal\"\n"
+    "export HUMNO_DATA=\"$bundle/data\"\n"
+    "export HUMNO_STAGE=firstboot\n"
+    "mkdir -p /var/log/humno\n"
     "\n"
     "say() {\n"
-    "    echo \"imprint: $*\" | tee -a \"$log\"\n"
+    "    echo \"humno: $*\" | tee -a \"$log\"\n"
     "}\n"
     "\n"
     "run_hook() {\n"
     "    say \"firstboot hook $1 of $2: $3\"\n"
     "    status_file=$(mktemp)\n"
-    "    { sh \"$IMPRINT_DATA/$3\"; echo \"$?\" >\"$status_file\"; } 2>&1 | tee -a \"$log\"\n"
+    "    { sh \"$HUMNO_DATA/$3\"; echo \"$?\" >\"$status_file\"; } 2>&1 | tee -a \"$log\"\n"
     "    status=$(cat \"$status_file\")\n"
     "    rm -f \"$status_file\"\n"
     "    if [ \"$status\" -ne 0 ]; then\n"
@@ -168,9 +168,9 @@ bool firstboot_install(const firstboot_request *request, bool *installed, error_
 
 void firstboot_report(const char *setup_name, const char *target_root, bool installed, bool succeeded, FILE *output) {
     if (installed) {
-        fprintf(output, "imprint: the firstboot hooks of setup '%s' run on the next boot of %s (%s)\n", setup_name,
+        fprintf(output, "humno: the firstboot hooks of setup '%s' run on the next boot of %s (%s)\n", setup_name,
                 target_root, FIRSTBOOT_UNIT_NAME);
     } else if (succeeded) {
-        fprintf(output, "imprint: setup '%s' has no firstboot hooks; nothing was written\n", setup_name);
+        fprintf(output, "humno: setup '%s' has no firstboot hooks; nothing was written\n", setup_name);
     }
 }

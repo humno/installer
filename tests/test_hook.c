@@ -7,8 +7,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define HOOKS_DATA IMPRINT_TEST_FIXTURES "/hooks/data"
-#define BROKEN IMPRINT_TEST_FIXTURES "/broken/data"
+#define HOOKS_DATA HUMNO_TEST_FIXTURES "/hooks/data"
+#define BROKEN HUMNO_TEST_FIXTURES "/broken/data"
 
 static bool load_broken(const char *name, error_list *errors) {
     setup loaded;
@@ -166,8 +166,8 @@ static bool appears_before(const char *text, const char *first, const char *seco
 UTEST(hook_runner, runs_the_stage_in_order_and_nothing_of_another_stage) {
     stage_run run = run_stage_of("hooked", HOOK_STAGE_FIRSTBOOT, HOOKS_DATA);
     ASSERT_EQ(0, run.status);
-    ASSERT_TRUE(appears_before(run.log, "imprint: firstboot hook 1 of 2: hooks/first.sh\n", "first ran in stage firstboot\n"));
-    ASSERT_TRUE(appears_before(run.log, "first ran in stage firstboot\n", "imprint: firstboot hook 2 of 2: hooks/second.sh\n"));
+    ASSERT_TRUE(appears_before(run.log, "humno: firstboot hook 1 of 2: hooks/first.sh\n", "first ran in stage firstboot\n"));
+    ASSERT_TRUE(appears_before(run.log, "first ran in stage firstboot\n", "humno: firstboot hook 2 of 2: hooks/second.sh\n"));
     ASSERT_TRUE(appears_before(run.log, "second ran\n", "every firstboot hook of setup 'hooked' succeeded"));
     ASSERT_TRUE(strstr(run.log, "build ran") == NULL);
     stage_run_free(&run);
@@ -177,7 +177,7 @@ UTEST(hook_runner, stops_at_the_first_failure_with_its_exit_code) {
     stage_run run = run_stage_of("failing", HOOK_STAGE_FIRSTBOOT, HOOKS_DATA);
     ASSERT_EQ(7, run.status);
     ASSERT_TRUE(appears_before(run.log, "first ran", "failing now\n"));
-    ASSERT_TRUE(strstr(run.log, "imprint: hooks/fails.sh failed with exit code 7; the firstboot hooks after it did not run\n") != NULL);
+    ASSERT_TRUE(strstr(run.log, "humno: hooks/fails.sh failed with exit code 7; the firstboot hooks after it did not run\n") != NULL);
     ASSERT_TRUE(strstr(run.log, "never printed") == NULL);
     ASSERT_TRUE(strstr(run.log, "succeeded") == NULL);
     stage_run_free(&run);
@@ -186,12 +186,12 @@ UTEST(hook_runner, stops_at_the_first_failure_with_its_exit_code) {
 UTEST(hook_runner, a_stage_without_hooks_runs_nothing_and_succeeds) {
     stage_run run = run_stage_of("hooked", HOOK_STAGE_SESSION, HOOKS_DATA);
     ASSERT_EQ(0, run.status);
-    ASSERT_STREQ("imprint: setup 'hooked' has no session hooks\n", run.log);
+    ASSERT_STREQ("humno: setup 'hooked' has no session hooks\n", run.log);
     stage_run_free(&run);
 }
 
 UTEST(hook_runner, a_script_missing_at_run_time_stops_before_any_hook_runs) {
-    stage_run run = run_stage_of("hooked", HOOK_STAGE_FIRSTBOOT, IMPRINT_TEST_FIXTURES "/empty-root/data");
+    stage_run run = run_stage_of("hooked", HOOK_STAGE_FIRSTBOOT, HUMNO_TEST_FIXTURES "/empty-root/data");
     ASSERT_EQ(-1, run.status);
     ASSERT_TRUE(error_list_mentions(&run.errors, "hook script 'hooks/second.sh' is not in the data repo"));
     ASSERT_TRUE(strstr(run.log, "first ran") == NULL);

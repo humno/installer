@@ -1,5 +1,5 @@
-#ifndef IMPRINT_CLI_H
-#define IMPRINT_CLI_H
+#ifndef HUMNO_CLI_H
+#define HUMNO_CLI_H
 
 #include "error.h"
 #include "ui.h"

@@ -10,8 +10,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define GOLDEN IMPRINT_TEST_FIXTURES "/firstboot"
-#define HOOKS_DATA IMPRINT_TEST_FIXTURES "/hooks/data"
+#define GOLDEN HUMNO_TEST_FIXTURES "/firstboot"
+#define HOOKS_DATA HUMNO_TEST_FIXTURES "/hooks/data"
 
 static char *read_text(const char *path) {
     error_list errors;
@@ -31,7 +31,7 @@ static void hooked_scripts(string_list *scripts) {
 }
 
 UTEST(firstboot, the_unit_matches_the_golden_file) {
-    char *expected = read_text(GOLDEN "/imprint-firstboot.service");
+    char *expected = read_text(GOLDEN "/humno-firstboot.service");
     char *unit = firstboot_unit_text("hooked");
     ASSERT_TRUE(expected != NULL);
     ASSERT_STREQ(expected, unit);
@@ -56,7 +56,7 @@ UTEST(firstboot, the_runner_matches_the_golden_file) {
 #include <sys/stat.h>
 #include <unistd.h>
 
-#define WORK IMPRINT_TEST_WORK
+#define WORK HUMNO_TEST_WORK
 
 static char *fresh_directory(const char *name) {
     char *path = path_join(WORK, name);
@@ -118,23 +118,23 @@ UTEST(firstboot, install_writes_the_enabled_unit_and_the_bundle) {
     error_list errors;
     error_list_init(&errors);
     bool installed = false;
-    ASSERT_TRUE(install(target, IMPRINT_TEST_FIXTURES "/hooks/personal", &installed, &hooks, &errors));
+    ASSERT_TRUE(install(target, HUMNO_TEST_FIXTURES "/hooks/personal", &installed, &hooks, &errors));
     error_list_print(&errors, stderr);
     ASSERT_TRUE(installed);
-    ASSERT_TRUE(file_in_matches(target, "etc/systemd/system/imprint-firstboot.service", GOLDEN "/imprint-firstboot.service"));
-    char *link_path = path_join(target, "etc/systemd/system/multi-user.target.wants/imprint-firstboot.service");
+    ASSERT_TRUE(file_in_matches(target, "etc/systemd/system/humno-firstboot.service", GOLDEN "/humno-firstboot.service"));
+    char *link_path = path_join(target, "etc/systemd/system/multi-user.target.wants/humno-firstboot.service");
     char link_target[256] = { 0 };
     ASSERT_TRUE(readlink(link_path, link_target, sizeof link_target - 1) > 0);
-    ASSERT_STREQ("/etc/systemd/system/imprint-firstboot.service", link_target);
-    ASSERT_TRUE(file_in_matches(target, "var/lib/imprint/firstboot/run.sh", GOLDEN "/run.sh"));
-    ASSERT_EQ(0755u, mode_in(target, "var/lib/imprint/firstboot/run.sh"));
-    ASSERT_EQ(0700u, mode_in(target, "var/lib/imprint/firstboot"));
-    ASSERT_EQ(0600u, mode_in(target, "var/lib/imprint/firstboot/setup.json"));
-    ASSERT_EQ(0700u, mode_in(target, "var/lib/imprint/firstboot/personal"));
-    ASSERT_TRUE(exists_in(target, "var/lib/imprint/firstboot/data/setups/hooked.toml"));
-    ASSERT_TRUE(exists_in(target, "var/lib/imprint/firstboot/data/hooks/lib/helper.txt"));
-    ASSERT_FALSE(exists_in(target, "var/lib/imprint/firstboot/data/hooks/.hidden"));
-    ASSERT_TRUE(exists_in(target, "var/lib/imprint/firstboot/personal/tailscale.key"));
+    ASSERT_STREQ("/etc/systemd/system/humno-firstboot.service", link_target);
+    ASSERT_TRUE(file_in_matches(target, "var/lib/humno/firstboot/run.sh", GOLDEN "/run.sh"));
+    ASSERT_EQ(0755u, mode_in(target, "var/lib/humno/firstboot/run.sh"));
+    ASSERT_EQ(0700u, mode_in(target, "var/lib/humno/firstboot"));
+    ASSERT_EQ(0600u, mode_in(target, "var/lib/humno/firstboot/setup.json"));
+    ASSERT_EQ(0700u, mode_in(target, "var/lib/humno/firstboot/personal"));
+    ASSERT_TRUE(exists_in(target, "var/lib/humno/firstboot/data/setups/hooked.toml"));
+    ASSERT_TRUE(exists_in(target, "var/lib/humno/firstboot/data/hooks/lib/helper.txt"));
+    ASSERT_FALSE(exists_in(target, "var/lib/humno/firstboot/data/hooks/.hidden"));
+    ASSERT_TRUE(exists_in(target, "var/lib/humno/firstboot/personal/tailscale.key"));
     free(link_path);
     hook_list_free(&hooks);
     error_list_free(&errors);
@@ -152,7 +152,7 @@ UTEST(firstboot, installing_twice_replaces_the_first_install) {
     ASSERT_TRUE(install(target, NULL, &installed, &hooks, &errors));
     error_list_print(&errors, stderr);
     ASSERT_TRUE(installed);
-    ASSERT_TRUE(exists_in(target, "var/lib/imprint/firstboot/personal"));
+    ASSERT_TRUE(exists_in(target, "var/lib/humno/firstboot/personal"));
     hook_list_free(&hooks);
     error_list_free(&errors);
     free(target);

@@ -1,5 +1,5 @@
-#ifndef IMPRINT_DOCUMENT_H
-#define IMPRINT_DOCUMENT_H
+#ifndef HUMNO_DOCUMENT_H
+#define HUMNO_DOCUMENT_H
 
 #include "error.h"
 #include "string_list.h"
@@ -53,7 +53,7 @@ bool document_equal(const document_node *left, const document_node *right);
 const char *document_kind_name(document_kind kind);
 char *document_path(const document_node *node);
 
-void document_error(error_list *errors, const document_node *node, const char *format, ...) IMPRINT_PRINTF(3, 4);
+void document_error(error_list *errors, const document_node *node, const char *format, ...) HUMNO_PRINTF(3, 4);
 
 bool document_require_string(const document_node *table, const char *key, const char **value, error_list *errors);
 bool document_optional_string(const document_node *table, const char *key, const char *fallback,

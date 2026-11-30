@@ -52,8 +52,8 @@ partition_labels() {
 }
 
 udevadm settle
-system_disk=$(disk_with_serial IMPRINTSYSTEM)
-data_disk=$(disk_with_serial IMPRINTDATA)
+system_disk=$(disk_with_serial HUMNOSYSTEM)
+data_disk=$(disk_with_serial HUMNODATA)
 mount "${system_disk}p3" "$root"
 mount "${system_disk}p1" "$root/boot"
 mount "${data_disk}p1" "$root/data"
@@ -72,19 +72,19 @@ check "the i3 config is in the home" test -f "$root/home/$user/.config/i3/config
 check "the home belongs to $user" owned_by_user "$root/home/$user"
 check "the password is not expired (VD-10)" test "$(awk -F: -v name="$user" '$1 == name {print $3}' "$root/etc/shadow")" != 0
 check "no stick repository left in pacman.conf" absent grep -q '^\[offline' "$root/etc/pacman.conf"
-check "the mirrorlist is restored" absent grep -q imprint-no-mirror "$root/etc/pacman.d/mirrorlist"
-check "no stand-in databases left" absent test -e "$root/var/lib/pacman/sync/.imprint-stand-ins"
-check "no build sudo left" absent test -e "$root/etc/sudoers.d/zz-imprint-build"
-check "no password file left" absent test -e "$root/root/.imprint-password"
-check "no bind mount points left" absent bash -c "ls -d $root/var/lib/imprint-* 2>/dev/null | grep -q ."
+check "the mirrorlist is restored" absent grep -q humno-no-mirror "$root/etc/pacman.d/mirrorlist"
+check "no stand-in databases left" absent test -e "$root/var/lib/pacman/sync/.humno-stand-ins"
+check "no build sudo left" absent test -e "$root/etc/sudoers.d/zz-humno-build"
+check "no password file left" absent test -e "$root/root/.humno-password"
+check "no bind mount points left" absent bash -c "ls -d $root/var/lib/humno-* 2>/dev/null | grep -q ."
 check "GRUB on the removable path" test -f "$root/boot/EFI/BOOT/BOOTX64.EFI"
-check "GRUB with its own entry" test -f "$root/boot/EFI/imprint/grubx64.efi"
+check "GRUB with its own entry" test -f "$root/boot/EFI/humno/grubx64.efi"
 check "grub.cfg written" test -s "$root/boot/grub/grub.cfg"
-check "the firstboot unit ran" test -f "$root/var/log/imprint/firstboot.log"
+check "the firstboot unit ran" test -f "$root/var/log/humno/firstboot.log"
 check "the storage-join hook read the data partition from choices.storage" grep -E -q \
     'storage-join hook: (the install chose not to join the storage network \(node data-disk\)|joining with the drive node at /data, threshold 50)' \
-    "$root/var/log/imprint/firstboot.log"
-check "the firstboot hooks succeeded and removed their unit" absent test -e "$root/etc/systemd/system/imprint-firstboot.service"
+    "$root/var/log/humno/firstboot.log"
+check "the firstboot hooks succeeded and removed their unit" absent test -e "$root/etc/systemd/system/humno-firstboot.service"
 check "$user logged in through the display manager (PAM session opened)" journal_has "pam_unix\((lightdm|sddm|gdm-password):session\): session opened for user $user"
 check "no expired-password refusal at the greeter" absent journal_has "(password expired|authentication token is no longer valid|You are required to change your password)"
 journalctl -D "$root/var/log/journal" --no-pager -o short | grep -E 'lightdm|pam_unix|firstboot' | tail -40

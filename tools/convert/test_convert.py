@@ -149,10 +149,10 @@ class ConvertTest(unittest.TestCase):
                 convert.convert_apps(Path(directory))
 
 
-@unittest.skipUnless(os.environ.get("IMPRINT_VENTOY_DEPLOY"), "set IMPRINT_VENTOY_DEPLOY to the ventoy-deploy checkout")
+@unittest.skipUnless(os.environ.get("HUMNO_VENTOY_DEPLOY"), "set HUMNO_VENTOY_DEPLOY to the ventoy-deploy checkout")
 class RealTreeTest(unittest.TestCase):
     def test_converts_the_whole_tree(self):
-        conversion = convert.build(Path(os.environ["IMPRINT_VENTOY_DEPLOY"]))
+        conversion = convert.build(Path(os.environ["HUMNO_VENTOY_DEPLOY"]))
         self.assertEqual(len(conversion.apps), 81)
         for identifier in conversion.apps:
             self.assertRegex(identifier, convert.IDENTIFIER_PATTERN)

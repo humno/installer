@@ -4,8 +4,8 @@
 #include <stdlib.h>
 
 UTEST(text, duplicate_copies_the_text) {
-    char *copy = text_duplicate("imprint");
-    ASSERT_STREQ("imprint", copy);
+    char *copy = text_duplicate("humno");
+    ASSERT_STREQ("humno", copy);
     free(copy);
 }
 
@@ -18,10 +18,10 @@ UTEST(text, format_builds_the_text) {
 UTEST(text, path_join_adds_exactly_one_separator) {
     char *plain = path_join("data", "setups");
     char *trailing = path_join("data/", "setups");
-    char *windows = path_join("C:\\Some One\\imprint\\", "data");
+    char *windows = path_join("C:\\Some One\\humno\\", "data");
     ASSERT_STREQ("data/setups", plain);
     ASSERT_STREQ("data/setups", trailing);
-    ASSERT_STREQ("C:\\Some One\\imprint\\data", windows);
+    ASSERT_STREQ("C:\\Some One\\humno\\data", windows);
     free(plain);
     free(trailing);
     free(windows);

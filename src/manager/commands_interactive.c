@@ -41,10 +41,10 @@ static void show_chosen_setup(const char *root, cli_context *context) {
 int command_interactive(const char *root, cli_context *context) {
     if (context->interface == NULL) {
         fputs(cli_usage(), context->error_output);
-        return IMPRINT_EXIT_USAGE;
+        return HUMNO_EXIT_USAGE;
     }
     size_t chosen = 0;
-    while (ui_menu(context->interface, "imprint", ACTIONS, COUNT_OF(ACTIONS), &chosen) && chosen != ACTION_QUIT) {
+    while (ui_menu(context->interface, "humno", ACTIONS, COUNT_OF(ACTIONS), &chosen) && chosen != ACTION_QUIT) {
         if (chosen == ACTION_LIST) {
             command_setups(root, context);
         } else if (chosen == ACTION_SHOW) {
@@ -53,5 +53,5 @@ int command_interactive(const char *root, cli_context *context) {
             command_validate(root, context);
         }
     }
-    return IMPRINT_EXIT_OK;
+    return HUMNO_EXIT_OK;
 }

@@ -1,5 +1,5 @@
-#ifndef IMPRINT_FAKE_RUNNER_H
-#define IMPRINT_FAKE_RUNNER_H
+#ifndef HUMNO_FAKE_RUNNER_H
+#define HUMNO_FAKE_RUNNER_H
 
 #include "command_runner.h"
 #include "string_list.h"
