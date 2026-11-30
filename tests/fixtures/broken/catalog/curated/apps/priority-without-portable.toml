@@ -1,0 +1,12 @@
+id = "priority-without-portable"
+name = "Priority without portable"
+
+[install.arch]
+packages = ["app"]
+
+[locations]
+linux = "~/.app"
+
+[files]
+backup = ["db/"]
+priority = 80

@@ -25,11 +25,15 @@ static const location_rule LOCATION_RULES[] = {
 };
 
 static const char *const LOCATION_KEYS[] = { "windows", "linux", "flatpak", "macos" };
-static const char *const FILE_KEYS[] = { "settings", "encrypted", "portable", "backup", "local", "own_sync" };
+static const char *const FILE_KEYS[] = { "settings", "encrypted", "portable", "backup",
+                                         "local",    "own_sync",  "priority" };
 /** @implNote encrypted is not a class of its own: its paths are also in settings, so it is left out here. */
 static const char *const FILE_CLASSES[] = { "settings", "portable", "backup", "local" };
 static const char *const PATH_LISTS[] = { "settings", "encrypted", "portable", "backup", "local" };
 static const char *const SYNCED_CLASSES[] = { "settings", "encrypted", "portable", "backup" };
+/** The classes the layered sync carries as synced folders. */
+static const char *const CARRIED_CLASSES[] = { "portable", "backup" };
+static const long long HIGHEST_PRIORITY = 100;
 /** @implNote config.files is written on the installed Linux system, so only the locations it can land in count. */
 static const char *const CONFIG_FILE_LOCATIONS[] = { "linux", "flatpak" };
 
@@ -194,6 +198,52 @@ static bool check_own_sync(const document_node *files, error_list *errors) {
     return valid;
 }
 
+/** @implNote A carried path is one synced folder, so it is a folder and names no `*`, which has no fixed folder. */
+static bool is_carried_folder(const char *path) {
+    size_t length = strlen(path);
+    bool is_folder = strcmp(path, ".") == 0 || path[length - 1] == '/';
+    return is_folder && strchr(path, '*') == NULL;
+}
+
+static bool check_carried_folders(const document_node *files, error_list *errors) {
+    bool valid = true;
+    for (size_t class_index = 0; class_index < COUNT_OF(CARRIED_CLASSES); class_index++) {
+        const document_node *list = document_get(files, CARRIED_CLASSES[class_index]);
+        for (size_t index = 0; list != NULL && index < list->child_count; index++) {
+            if (!is_carried_folder(list->children[index]->string_value)) {
+                document_error(errors, list->children[index],
+                               "'%s' must be a folder ('.' or ending in '/') without '*': it is carried as one "
+                               "synced folder",
+                               list->children[index]->string_value);
+                valid = false;
+            }
+        }
+    }
+    return valid;
+}
+
+static bool check_priority(const document_node *files, error_list *errors) {
+    long long priority = -1;
+    if (!document_optional_integer(files, "priority", -1, &priority, errors)) {
+        return false;
+    }
+    const document_node *node = document_get(files, "priority");
+    bool lists_portable = list_length(files, "portable") > 0;
+    if (node == NULL && lists_portable) {
+        document_error(errors, document_get(files, "portable"), "lists paths, so files.priority is required");
+        return false;
+    }
+    if (node != NULL && !lists_portable) {
+        document_error(errors, node, "only portable paths have a priority, and none is listed");
+        return false;
+    }
+    if (node != NULL && (priority < 0 || priority > HIGHEST_PRIORITY)) {
+        document_error(errors, node, "%lld is not a priority from 0 to %lld", priority, HIGHEST_PRIORITY);
+        return false;
+    }
+    return true;
+}
+
 static bool lists_any_path(const document_node *files) {
     for (size_t index = 0; index < COUNT_OF(FILE_CLASSES); index++) {
         if (list_length(files, FILE_CLASSES[index]) > 0) {
@@ -217,6 +267,8 @@ static bool check_files(const document_node *entry, const document_node *files, 
     }
     valid = check_each_path_in_one_class(files, errors) && valid;
     valid = check_encrypted_are_settings(files, errors) && valid;
+    valid = check_carried_folders(files, errors) && valid;
+    valid = check_priority(files, errors) && valid;
     if (lists_any_path(files) && document_get(entry, "locations") == NULL) {
         document_error(errors, files, "lists paths but the app has no locations they are inside of");
         valid = false;
