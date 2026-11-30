@@ -23,5 +23,6 @@ macos = "~/Library/Application Support/Steam"
 settings = ["config/", "config/loginusers.vdf"]
 encrypted = ["config/loginusers.vdf"]
 portable = ["."]
+priority = 50
 backup = ["userdata/"]
 local = ["steamapps/", "*/cache/"]
