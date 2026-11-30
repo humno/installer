@@ -1,5 +1,6 @@
 #include "catalog_validate.h"
 
+#include "catalog_app_data.h"
 #include "identifier.h"
 #include "text.h"
 
@@ -14,8 +15,11 @@ bool catalog_check_identifier(const document_node *string_node, error_list *erro
     return false;
 }
 
-static const char *const APP_KEYS[] = { "id", "name", "category", "tags", "install", "services", "config", "config_files" };
+static const char *const APP_KEYS[] = { "id", "name", "category", "tags", "install", "services", "config", "config_files",
+                                        "locations", "files", "sources", "unverified", "notes" };
 static const char *const RECIPE_KEYS[] = { "packages", "aur", "flatpak", "repo_setup", "services" };
+static const char *const WINDOWS_PLATFORM = "windows";
+static const char *const WINDOWS_RECIPE_KEYS[] = { "winget" };
 static const char *const DISTRO_KEYS[] = { "id", "name", "package_manager", "extra_sources", "persistence_label",
                                            "iso_match", "installer", "initramfs_tool", "kernel_packages", "variants" };
 static const char *const VARIANT_KEYS[] = { "id", "name", "iso_match" };
@@ -84,14 +88,20 @@ static bool check_table(const document_node *table, const char *key, error_list 
     return document_optional_table(table, key, &value, errors);
 }
 
+static bool is_windows_recipe(const document_node *recipe) {
+    return strcmp(recipe->key, WINDOWS_PLATFORM) == 0;
+}
+
 static bool check_recipe(const document_node *recipe, error_list *errors) {
     if (recipe->kind != DOCUMENT_TABLE) {
         document_error(errors, recipe, "must be a table, found %s", document_kind_name(recipe->kind));
         return false;
     }
-    bool valid = document_check_keys(recipe, RECIPE_KEYS, COUNT_OF(RECIPE_KEYS), errors);
-    for (size_t index = 0; index < COUNT_OF(RECIPE_KEYS); index++) {
-        valid = check_string_list(recipe, RECIPE_KEYS[index], errors) && valid;
+    const char *const *keys = is_windows_recipe(recipe) ? WINDOWS_RECIPE_KEYS : RECIPE_KEYS;
+    size_t key_count = is_windows_recipe(recipe) ? COUNT_OF(WINDOWS_RECIPE_KEYS) : COUNT_OF(RECIPE_KEYS);
+    bool valid = document_check_keys(recipe, keys, key_count, errors);
+    for (size_t index = 0; index < key_count; index++) {
+        valid = check_string_list(recipe, keys[index], errors) && valid;
     }
     return valid;
 }
@@ -115,13 +125,13 @@ bool catalog_validate_app(const document_node *entry, error_list *errors) {
         return false;
     }
     if (install->child_count == 0) {
-        document_error(errors, install, "names no distro");
+        document_error(errors, install, "names no platform");
         valid = false;
     }
     for (size_t index = 0; index < install->child_count; index++) {
         valid = check_recipe(install->children[index], errors) && valid;
     }
-    return valid;
+    return catalog_validate_app_data(entry, errors) && valid;
 }
 
 static bool check_variants(const document_node *entry, error_list *errors) {
@@ -203,7 +213,7 @@ static bool check_recipe_distros(const catalog *loaded, const catalog_entry *app
     bool valid = true;
     for (size_t index = 0; install != NULL && index < install->child_count; index++) {
         const char *distro = install->children[index]->key;
-        if (catalog_find(&loaded->distros, distro) == NULL) {
+        if (!is_windows_recipe(install->children[index]) && catalog_find(&loaded->distros, distro) == NULL) {
             document_error(errors, install->children[index], "no distro '%s' in the catalog", distro);
             valid = false;
         }

@@ -1,0 +1,12 @@
+id = "own-sync-portable"
+name = "Own sync and portable"
+
+[install.arch]
+packages = ["app"]
+
+[locations]
+linux = "~/.app"
+
+[files]
+own_sync = true
+portable = ["profiles/"]

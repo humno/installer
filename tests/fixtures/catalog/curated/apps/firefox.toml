@@ -1,0 +1,12 @@
+id = "firefox"
+name = "Firefox"
+category = "browsers"
+
+[install.arch]
+packages = ["firefox"]
+
+[install.debian]
+packages = ["firefox-esr"]
+
+[files]
+own_sync = true

@@ -1,0 +1,27 @@
+id = "steam"
+name = "Steam"
+category = "media"
+tags = ["gaming"]
+sources = ["https://example.org/steam"]
+unverified = ["locations.flatpak"]
+notes = "A curated entry that replaces the generated one."
+
+[install.arch]
+packages = ["steam"]
+repo_setup = ["printf '[multilib]\\nInclude = /etc/pacman.d/mirrorlist\\n' >> /etc/pacman.conf"]
+
+[install.windows]
+winget = ["Valve.Steam"]
+
+[locations]
+windows = "%LOCALAPPDATA%/Steam"
+linux = "~/.local/share/Steam"
+flatpak = "~/.var/app/com.valvesoftware.Steam/data/Steam"
+macos = "~/Library/Application Support/Steam"
+
+[files]
+settings = ["config/", "config/loginusers.vdf"]
+encrypted = ["config/loginusers.vdf"]
+portable = ["."]
+backup = ["userdata/"]
+local = ["steamapps/", "*/cache/"]

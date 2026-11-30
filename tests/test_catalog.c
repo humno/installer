@@ -55,8 +55,35 @@ UTEST(catalog, without_data_only_the_catalog_loads) {
     ASSERT_EQ((size_t)9, loaded.apps.count);
     const catalog_entry *firefox = catalog_find(&loaded.apps, "firefox");
     ASSERT_FALSE(firefox->overridden);
-    ASSERT_TRUE(text_ends_with(firefox->origin, "firefox.json"));
+    ASSERT_TRUE(text_ends_with(firefox->origin, "firefox.toml"));
+    ASSERT_TRUE(text_ends_with(catalog_find(&loaded.apps, "git")->origin, "git.json"));
     ASSERT_TRUE(catalog_find(&loaded.apps, "local-tool") == NULL);
+    catalog_free(&loaded);
+}
+
+UTEST(catalog, a_curated_entry_replaces_the_generated_one) {
+    catalog loaded;
+    error_list errors;
+    error_list_init(&errors);
+    ASSERT_TRUE(catalog_load(CATALOG, NULL, &loaded, &errors));
+    const catalog_entry *steam = catalog_find(&loaded.apps, "steam");
+    ASSERT_TRUE(text_ends_with(steam->origin, "steam.toml"));
+    ASSERT_FALSE(steam->overridden);
+    const document_node *winget = document_get(catalog_app_recipe(steam, "windows"), "winget");
+    ASSERT_STREQ("Valve.Steam", winget->children[0]->string_value);
+    ASSERT_STREQ("~/.local/share/Steam", document_get(document_get(steam->node, "locations"), "linux")->string_value);
+    ASSERT_TRUE(catalog_app_recipe(steam, "arch") != NULL);
+    catalog_free(&loaded);
+}
+
+UTEST(catalog, the_overlay_replaces_a_curated_entry_too) {
+    catalog loaded;
+    error_list errors;
+    error_list_init(&errors);
+    ASSERT_TRUE(catalog_load(CATALOG, DATA, &loaded, &errors));
+    const catalog_entry *firefox = catalog_find(&loaded.apps, "firefox");
+    ASSERT_TRUE(firefox->overridden);
+    ASSERT_TRUE(document_get(firefox->node, "files") == NULL);
     catalog_free(&loaded);
 }
 
@@ -85,6 +112,56 @@ UTEST(catalog, every_broken_entry_is_reported) {
     ASSERT_TRUE(error_list_mentions(&errors, "install.gentoo: no distro 'gentoo' in the catalog"));
     ASSERT_TRUE(error_list_mentions(&errors, "required_apps[0]: unknown app 'sway'"));
     ASSERT_TRUE(catalog_find(&loaded.apps, "git") != NULL);
+    catalog_free(&loaded);
+    error_list_free(&errors);
+}
+
+UTEST(catalog, every_broken_app_data_rule_is_reported) {
+    const char *const expected[] = {
+        "replaces the generated 'git' as a whole",
+        "locations.windows: 'C:/Users/someone/App' must start with %APPDATA%, %LOCALAPPDATA% or %USERPROFILE%",
+        "locations.linux: '/home/someone/.app' must start with ~",
+        "locations.flatpak: '~/.config/app' must start with ~/.var/app/",
+        "locations.macos: '~\\Library\\App' uses a backslash",
+        "locations.beos: unknown key",
+        "files.settings[0]: '../outside' must be a path inside the location",
+        "files.local[0]: '/var/cache/app' must be a path inside the location",
+        "files.portable[0]: 'shared/' is listed in more than one class",
+        "files.encrypted[0]: 'secret.key' is not in settings",
+        "files.cache: unknown key",
+        "files.portable: the app syncs itself (own_sync), so only local may be listed",
+        "files: lists paths but the app has no locations they are inside of",
+        "install.windows.choco: unknown key",
+        "unverified[0]: 'locations.macos' names no key of this entry",
+        "sources[0]: must be a string, found integer",
+        "notes: must be a string, found integer",
+        "unverified[0]: must be a string, found integer",
+        "locations: must be a table, found string",
+        "files: must be a table, found array",
+        "install.windows: must be a table, found string",
+        "locations.linux: '~user/app' must start with ~",
+        "locations.windows: '%APPDATA%x/app' must start with %APPDATA%",
+        "files.settings[0]: './a' must be a path inside the location",
+        "files.settings[1]: 'b//c' must be a path inside the location",
+        "files.settings[2]: 'd/../e' must be a path inside the location",
+        "empty-tables.toml:4: install: names no platform",
+        "locations: names no location",
+    };
+    const char *const accepted[] = { "'keep/' must", "'.' must", "'*/profiles/' must", "unverified[1]" };
+    catalog loaded;
+    error_list errors;
+    error_list_init(&errors);
+    ASSERT_FALSE(catalog_load(HUMNO_TEST_FIXTURES "/broken/catalog", NULL, &loaded, &errors));
+    for (size_t index = 0; index < COUNT_OF(expected); index++) {
+        if (!error_list_mentions(&errors, expected[index])) {
+            printf("not reported: %s\n", expected[index]);
+        }
+        EXPECT_TRUE(error_list_mentions(&errors, expected[index]));
+    }
+    for (size_t index = 0; index < COUNT_OF(accepted); index++) {
+        EXPECT_FALSE(error_list_mentions(&errors, accepted[index]));
+    }
+    ASSERT_TRUE(text_ends_with(catalog_find(&loaded.apps, "git")->origin, "git.json"));
     catalog_free(&loaded);
     error_list_free(&errors);
 }
