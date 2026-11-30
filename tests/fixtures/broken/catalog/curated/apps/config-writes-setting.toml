@@ -1,0 +1,29 @@
+id = "config-writes-setting"
+name = "Config writes a setting"
+
+[install.arch]
+packages = ["owner"]
+
+[locations]
+linux = "~/.config/owner"
+flatpak = "~/.var/app/org.owner/config/owner"
+
+[files]
+settings = ["settings.json", "snippets/"]
+local = ["cache/"]
+
+[[config.files]]
+path = "~/.config/owner/settings.json"
+content = "{}\n"
+
+[[config.files]]
+path = "~/.var/app/org.owner/config/owner/snippets/a.json"
+content = "{}\n"
+
+[[config.files]]
+path = "~/.config/owner/cache/seed"
+content = "kept\n"
+
+[[config.files]]
+path = "~/.config/ownerx/settings.json"
+content = "kept\n"
