@@ -1,0 +1,13 @@
+id = "odd-paths"
+name = "Odd paths"
+
+[install.arch]
+packages = ["app"]
+
+[locations]
+linux = "~user/app"
+windows = "%APPDATA%x/app"
+
+[files]
+settings = ["./a", "b//c", "d/../e", "keep/"]
+portable = [".", "*/profiles/"]

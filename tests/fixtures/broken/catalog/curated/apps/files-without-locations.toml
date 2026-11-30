@@ -1,0 +1,8 @@
+id = "files-without-locations"
+name = "Files without locations"
+
+[install.arch]
+packages = ["app"]
+
+[files]
+local = ["cache/"]
