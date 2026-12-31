@@ -1,4 +1,4 @@
-"""Turns ventoy-deploy's catalog and setups into the first humno/catalog and humno/data content.
+"""Turns ventoy-deploy's catalog and setups into the first catalog and data content.
 
 It runs once. The generated catalog of plan 3 replaces its app recipes afterwards.
 """
@@ -313,9 +313,9 @@ def write_outputs(conversion, catalog_out, data_out, template_out):
 def main(arguments=None):
     parser = argparse.ArgumentParser(description="Convert ventoy-deploy's catalog and setups for humno, once.")
     parser.add_argument("--source", required=True, type=Path, help="the ventoy-deploy checkout")
-    parser.add_argument("--catalog-out", required=True, type=Path, help="the humno/catalog checkout")
-    parser.add_argument("--data-out", required=True, type=Path, help="the humno/data checkout")
-    parser.add_argument("--template-out", required=True, type=Path, help="the humno/data-template checkout")
+    parser.add_argument("--catalog-out", required=True, type=Path, help="the catalog checkout")
+    parser.add_argument("--data-out", required=True, type=Path, help="the data checkout")
+    parser.add_argument("--template-out", required=True, type=Path, help="the data template checkout")
     options = parser.parse_args(arguments)
     conversion = build(options.source)
     write_outputs(conversion, options.catalog_out, options.data_out, options.template_out)
