@@ -64,19 +64,19 @@ static cli_result run(const char *const *arguments, size_t count, fake_git *fake
 UTEST(cli_git, data_use_points_the_submodule_at_another_repository) {
     const char *const outputs[] = { "git version 2.47.0\n", "data/\n", "", "", "", "", "", "0123456789abcdef\n" };
     fake_git fake = fake_with(outputs, COUNT_OF(outputs), SIZE_MAX);
-    const char *const arguments[] = { "humno", "--root", ROOT, "data", "use", "humno/data" };
+    const char *const arguments[] = { "humno", "--root", ROOT, "data", "use", "example/data" };
     cli_result result = run(arguments, COUNT_OF(arguments), &fake);
     ASSERT_EQ(HUMNO_EXIT_OK, result.exit_code);
     ASSERT_EQ((size_t)8, fake.commands.count);
     ASSERT_STREQ("git -C " ROOT "/data rev-parse --show-prefix", fake.commands.items[1]);
     ASSERT_STREQ("git -C " ROOT " submodule update --init -- data", fake.commands.items[2]);
-    ASSERT_STREQ("git -C " ROOT " config submodule.data.url https://github.com/humno/data.git",
+    ASSERT_STREQ("git -C " ROOT " config submodule.data.url https://github.com/example/data.git",
                  fake.commands.items[3]);
-    ASSERT_STREQ("git -C " ROOT "/data remote set-url origin https://github.com/humno/data.git",
+    ASSERT_STREQ("git -C " ROOT "/data remote set-url origin https://github.com/example/data.git",
                  fake.commands.items[4]);
     ASSERT_STREQ("git -C " ROOT "/data fetch -q origin HEAD", fake.commands.items[5]);
     ASSERT_STREQ("git -C " ROOT "/data checkout -q FETCH_HEAD", fake.commands.items[6]);
-    ASSERT_TRUE(strstr(result.output, "data now at https://github.com/humno/data.git @ HEAD (0123456)") != NULL);
+    ASSERT_TRUE(strstr(result.output, "data now at https://github.com/example/data.git @ HEAD (0123456)") != NULL);
     cli_result_free(&result);
     string_list_free(&fake.commands);
 }
@@ -84,7 +84,7 @@ UTEST(cli_git, data_use_points_the_submodule_at_another_repository) {
 UTEST(cli_git, a_checked_out_data_repo_is_not_reset_to_the_recorded_commit) {
     const char *const outputs[] = { "git version 2.47.0\n", "", "", "", "", "", "0123456789abcdef\n" };
     fake_git fake = fake_with(outputs, COUNT_OF(outputs), SIZE_MAX);
-    const char *const arguments[] = { "humno", "--root", ROOT, "data", "use", "humno/data" };
+    const char *const arguments[] = { "humno", "--root", ROOT, "data", "use", "example/data" };
     cli_result result = run(arguments, COUNT_OF(arguments), &fake);
     ASSERT_EQ(HUMNO_EXIT_OK, result.exit_code);
     ASSERT_EQ((size_t)7, fake.commands.count);
@@ -96,7 +96,7 @@ UTEST(cli_git, a_checked_out_data_repo_is_not_reset_to_the_recorded_commit) {
 UTEST(cli_git, a_reference_after_the_at_sign_is_fetched) {
     const char *const outputs[] = { "git version 2.47.0\n", "" };
     fake_git fake = fake_with(outputs, COUNT_OF(outputs), SIZE_MAX);
-    const char *const arguments[] = { "humno", "--root", ROOT, "data", "use", "humno/data@v1" };
+    const char *const arguments[] = { "humno", "--root", ROOT, "data", "use", "example/data@v1" };
     cli_result result = run(arguments, COUNT_OF(arguments), &fake);
     ASSERT_EQ(HUMNO_EXIT_OK, result.exit_code);
     ASSERT_STREQ("git -C " ROOT "/data fetch -q origin v1", fake.commands.items[4]);
@@ -107,10 +107,10 @@ UTEST(cli_git, a_reference_after_the_at_sign_is_fetched) {
 UTEST(cli_git, a_reference_with_a_slash_is_fetched) {
     const char *const outputs[] = { "git version 2.47.0\n", "" };
     fake_git fake = fake_with(outputs, COUNT_OF(outputs), SIZE_MAX);
-    const char *const arguments[] = { "humno", "--root", ROOT, "data", "use", "humno/data@feature/x" };
+    const char *const arguments[] = { "humno", "--root", ROOT, "data", "use", "example/data@feature/x" };
     cli_result result = run(arguments, COUNT_OF(arguments), &fake);
     ASSERT_EQ(HUMNO_EXIT_OK, result.exit_code);
-    ASSERT_STREQ("git -C " ROOT " config submodule.data.url https://github.com/humno/data.git",
+    ASSERT_STREQ("git -C " ROOT " config submodule.data.url https://github.com/example/data.git",
                  fake.commands.items[2]);
     ASSERT_STREQ("git -C " ROOT "/data fetch -q origin feature/x", fake.commands.items[4]);
     cli_result_free(&result);
@@ -118,13 +118,13 @@ UTEST(cli_git, a_reference_with_a_slash_is_fetched) {
 }
 
 UTEST(cli_git, without_a_source_the_template_comes_back) {
-    const char *const outputs[] = { "git version 2.47.0\n", "https://github.com/humno/data-template.git\n", "" };
+    const char *const outputs[] = { "git version 2.47.0\n", "https://github.com/example/data-template.git\n", "" };
     fake_git fake = fake_with(outputs, COUNT_OF(outputs), SIZE_MAX);
     const char *const arguments[] = { "humno", "--root", ROOT, "data", "use" };
     cli_result result = run(arguments, COUNT_OF(arguments), &fake);
     ASSERT_EQ(HUMNO_EXIT_OK, result.exit_code);
     ASSERT_STREQ("git -C " ROOT " config -f .gitmodules submodule.data.url", fake.commands.items[1]);
-    ASSERT_STREQ("git -C " ROOT " config submodule.data.url https://github.com/humno/data-template.git",
+    ASSERT_STREQ("git -C " ROOT " config submodule.data.url https://github.com/example/data-template.git",
                  fake.commands.items[3]);
     cli_result_free(&result);
     string_list_free(&fake.commands);
@@ -197,7 +197,7 @@ UTEST(cli_git, a_slash_reference_starting_with_a_dash_is_refused) {
 UTEST(cli_git, a_failing_fetch_stops_with_exit_3) {
     const char *const outputs[] = { "git version 2.47.0\n", "data/\n" };
     fake_git fake = fake_with(outputs, COUNT_OF(outputs), 5);
-    const char *const arguments[] = { "humno", "--root", ROOT, "data", "use", "humno/data" };
+    const char *const arguments[] = { "humno", "--root", ROOT, "data", "use", "example/data" };
     cli_result result = run(arguments, COUNT_OF(arguments), &fake);
     ASSERT_EQ(HUMNO_EXIT_ENVIRONMENT, result.exit_code);
     ASSERT_EQ((size_t)6, fake.commands.count);

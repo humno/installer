@@ -16,7 +16,7 @@ static const char USAGE[] =
     "  setup show <name> [--json]    a setup with everything it inherits, resolved against the catalog\n"
     "  validate                      check the catalog and every setup\n"
     "  data use [owner/repo[@ref]]   point data/ at a data repo; without one, back to the template\n"
-    "  catalog update                move the catalog pin to the newest humno/catalog commit\n"
+    "  catalog update                move the catalog pin to the newest commit of its repo\n"
     "  hooks run <stage> <name> [--personal PERSONAL]\n"
     "                                run the setup's hooks of one stage (build, install, firstboot, session)\n"
     "  hooks install-firstboot <name> --target ROOT [--personal PERSONAL]\n"
