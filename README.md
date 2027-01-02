@@ -1,4 +1,4 @@
-# humno/installer
+# installer
 
 Builds Linux setups onto Ventoy sticks, plain sticks and disks, from a pinned catalog and a data repo you own.
 
